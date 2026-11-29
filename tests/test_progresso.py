@@ -107,3 +107,8 @@ def test_progresso_concluido_antes_de_entrar_tambem_e_guardado():
     at.run()
     assert not at.exception
     assert sorted(_fake.STORE[uid(A)]["feitas"]) == ["t1-01-o-que-e-ml", "t1-02-modelar-na-pratica"]
+
+
+def test_dependencias_do_login_estao_instaladas():
+    # st.login precisa do cliente Starlette do Authlib, que importa httpx; sem isso o login dá "Internal server error"
+    from authlib.integrations import starlette_client  # noqa: F401
