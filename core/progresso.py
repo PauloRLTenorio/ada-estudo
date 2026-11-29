@@ -39,6 +39,15 @@ def logado() -> bool:
         return False
 
 
+def _email() -> str | None:
+    """E-mail da conta, só para mostrar na tela a quem está logado. Nunca é gravado."""
+    try:
+        e = str(st.user.get("email") or "").strip()
+    except Exception:
+        return None
+    return e or None
+
+
 def _id_usuario() -> str | None:
     """Identificador embaralhado (HMAC-SHA256 do 'sub' do Google com um segredo do app)."""
     try:
@@ -127,6 +136,8 @@ def barra_lateral(feitas: set):
             st.login()
         return
     st.markdown("**💾 Progresso salvo na sua conta**")
+    email = _email()
+    st.caption(f"✅ Você está conectado como `{email}`" if email else "✅ Você está conectado com o Google")
     if st.session_state.get("_prog_erro"):
         st.warning("Não consegui falar com o banco agora. Seu progresso vale nesta sessão e eu tento de novo na próxima conclusão.")
     else:
@@ -136,6 +147,7 @@ def barra_lateral(feitas: set):
     with st.expander("Privacidade e dados"):
         st.markdown(
             "Guardo **apenas a lista de paradas concluídas**, ligada a um identificador embaralhado — **sem nome, e-mail nem foto**. "
+            "O e-mail que aparece acima serve só para você saber em qual conta está; ele não é guardado. "
             "O login usa um cookie de sessão do Google/Streamlit só para manter você conectado."
         )
         ok = st.checkbox("Quero apagar meus dados salvos", key="prog_apagar_ok")

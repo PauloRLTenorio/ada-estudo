@@ -112,3 +112,19 @@ def test_progresso_concluido_antes_de_entrar_tambem_e_guardado():
 def test_dependencias_do_login_estao_instaladas():
     # st.login precisa do cliente Starlette do Authlib, que importa httpx; sem isso o login dá "Internal server error"
     from authlib.integrations import starlette_client  # noqa: F401
+
+
+def test_barra_lateral_mostra_o_email_de_quem_esta_logado():
+    def app(raiz):
+        import sys
+        sys.path.insert(0, raiz)
+        from core import progresso
+        progresso.disponivel = lambda: True
+        progresso.logado = lambda: True
+        progresso._email = lambda: "pessoa@exemplo.com"
+        progresso.barra_lateral(set())
+
+    at = AppTest.from_function(app, args=(str(RAIZ),), default_timeout=30).run()
+    assert not at.exception
+    legendas = " ".join(c.value for c in at.caption)
+    assert "pessoa@exemplo.com" in legendas and "conectado" in legendas.lower()
