@@ -83,10 +83,12 @@ def _cartoes(lesson: Lesson):
     a, b, c3 = st.columns([1, 2, 1])
     if a.button("← Anterior", key=f"{k}:ant", disabled=i == 0, width="stretch"):
         st.session_state[k] = i - 1
+        progresso.guardar_posicao(lesson.url, i - 1)
         st.rerun()
     if i < n - 1:
         if c3.button("Próximo →", key=f"{k}:prox", type="primary", width="stretch"):
             st.session_state[k] = i + 1
+            progresso.guardar_posicao(lesson.url, i + 1)
             st.rerun()
     else:
         c3.button("Fim dos cartões ✓", key=f"{k}:fim", disabled=True, width="stretch")

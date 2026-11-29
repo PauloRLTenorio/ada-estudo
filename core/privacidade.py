@@ -16,7 +16,7 @@ def render():
     if progresso.disponivel():
         st.subheader("Entrando com o Google (opcional)")
         st.markdown(
-            "- **O que é guardado:** apenas a lista de paradas que você concluiu e a data da última atualização.\n"
+            "- **O que é guardado:** apenas a lista de paradas que você concluiu, o número do último cartão que você viu em cada parada e a data da última atualização.\n"
             "- **O que não é guardado:** seu nome, e-mail e foto. O identificador no banco é um código embaralhado "
             "(HMAC) do seu usuário no Google, sem como voltar ao seu e-mail. Seu e-mail aparece na barra lateral só para você saber em qual conta está conectado; ele não é gravado.\n"
             "- **Onde:** banco Firestore (Google Firebase), acessado apenas pelo servidor do app. O acesso direto ao banco é negado por regra.\n"

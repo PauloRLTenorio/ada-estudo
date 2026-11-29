@@ -1,6 +1,6 @@
 # Progresso salvo na nuvem (login com Google + Firestore)
 
-Recurso **opcional**: quem entra com o Google tem as paradas concluídas salvas; quem não entra usa o app normalmente, sem nada gravado (nem no navegador).
+Recurso **opcional**: quem entra com o Google tem as paradas concluídas e o cartão em que parou salvos; quem não entra usa o app normalmente, sem nada gravado (nem no navegador).
 
 ## Como funciona
 
@@ -11,7 +11,7 @@ Recurso **opcional**: quem entra com o Google tem as paradas concluídas salvas;
 | Firestore (Firebase) | Coleção `progresso`, um documento por pessoa. O servidor do app acessa com uma **conta de serviço**. |
 | `firestore.rules` | **Nega** todo acesso direto de navegador/app. Só a conta de serviço (servidor) lê e escreve. |
 
-**O que é guardado:** `feitas` (lista de ids de paradas) e `atualizado` (data). O id do documento é um HMAC-SHA256 do `sub` do Google com o `cookie_secret` do app: **sem nome, e-mail nem foto**, e sem como voltar ao e-mail.
+**O que é guardado:** `feitas` (lista de ids de paradas concluídas), `posicao` (para cada parada, o número do último cartão visto) e `atualizado` (data). O id do documento é um HMAC-SHA256 do `sub` do Google com o `cookie_secret` do app: **sem nome, e-mail nem foto**, e sem como voltar ao e-mail.
 
 **Apagar:** na barra lateral, *Privacidade e dados* → *Apagar meus dados* remove o documento.
 

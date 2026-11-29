@@ -26,7 +26,12 @@ if acao and acao.startswith("marcar:"):
     class _L:  # só precisa do atributo url
         url = acao.split(":", 1)[1]
     L.marcar(_L)
+elif acao and acao.startswith("cartao:"):
+    _, url, i = acao.split(":")
+    st.session_state[f"cartao:{url}"] = int(i)
+    progresso.guardar_posicao(url, int(i))
 elif acao == "apagar":
     progresso.apagar_meus_dados(L.feitas())
 
 st.session_state["_saida"] = sorted(L.feitas())
+st.session_state["_saida_cartoes"] = {u: st.session_state[f"cartao:{u}"] for u in CONHECIDAS if f"cartao:{u}" in st.session_state}

@@ -95,7 +95,7 @@ def test_privacidade_so_a_lista_e_id_embaralhado():
     sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
     (chave, doc), = _fake.STORE.items()
     assert A not in chave and "@" not in chave and len(chave) == 40          # id embaralhado, sem o sub nem e-mail
-    assert set(doc) == {"feitas", "atualizado"}                              # nada de nome, e-mail ou foto
+    assert set(doc) <= {"feitas", "posicao", "atualizado"}                            # nada de nome, e-mail ou foto
 
 
 def test_progresso_concluido_antes_de_entrar_tambem_e_guardado():
@@ -128,3 +128,45 @@ def test_barra_lateral_mostra_o_email_de_quem_esta_logado():
     assert not at.exception
     legendas = " ".join(c.value for c in at.caption)
     assert "pessoa@exemplo.com" in legendas and "conectado" in legendas.lower()
+
+
+def test_cartao_em_que_parou_volta_na_nova_sessao():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="cartao:t1-01-o-que-e-ml:4")
+    assert _fake.STORE[uid(A)]["posicao"] == {"t1-01-o-que-e-ml": 4}
+    at = sessao(logado=True, sub=A)                                          # "fecha e reabre o app"
+    assert at.session_state["_saida_cartoes"] == {"t1-01-o-que-e-ml": 4}
+
+
+def test_posicao_e_concluidas_nao_se_apagam_entre_si():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
+    sessao(logado=True, sub=A, acao="cartao:t1-02-modelar-na-pratica:3")
+    sessao(logado=True, sub=A, acao="cartao:t1-01-o-que-e-ml:2")             # outra parada: soma, não substitui
+    doc = _fake.STORE[uid(A)]
+    assert doc["feitas"] == ["t1-01-o-que-e-ml"]
+    assert doc["posicao"] == {"t1-02-modelar-na-pratica": 3, "t1-01-o-que-e-ml": 2}
+    sessao(logado=True, sub=A, acao="marcar:t2-16-projeto-comandos")         # concluir não perde as posições
+    assert _fake.STORE[uid(A)]["posicao"] == {"t1-02-modelar-na-pratica": 3, "t1-01-o-que-e-ml": 2}
+
+
+def test_posicao_sem_login_nada_e_gravado():
+    _fake.reset()
+    at = sessao(logado=False, acao="cartao:t1-01-o-que-e-ml:4")
+    assert at.session_state["_saida_cartoes"] == {"t1-01-o-que-e-ml": 4}     # vale na sessão
+    assert _fake.STORE == {} and _fake.CHAMADAS["set"] == 0
+
+
+def test_posicao_invalida_e_ignorada():
+    _fake.reset()
+    _fake.STORE[uid(A)] = {"posicao": {"t1-01-o-que-e-ml": "4", "inexistente": 2, "t1-02-modelar-na-pratica": -1,
+                                       "t2-16-projeto-comandos": 3}}
+    at = sessao(logado=True, sub=A)
+    assert at.session_state["_saida_cartoes"] == {"t2-16-projeto-comandos": 3}
+
+
+def test_apagar_tambem_zera_a_posicao():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="cartao:t1-01-o-que-e-ml:4")
+    at = sessao(logado=True, sub=A, acao="apagar")
+    assert uid(A) not in _fake.STORE and "t1-01-o-que-e-ml" not in at.session_state["_saida_cartoes"]

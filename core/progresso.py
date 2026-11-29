@@ -2,8 +2,8 @@
 
 Regras do desenho:
   * Só salva quem ENTRA com o Google. Sem login, nada é gravado em lugar nenhum (nem no navegador).
-  * Guarda apenas a lista de paradas concluídas, ligada a um identificador embaralhado (HMAC) do usuário.
-    Não guarda nome, e-mail nem foto.
+  * Guarda apenas a lista de paradas concluídas e o número do último cartão visto em cada parada, ligados a um
+    identificador embaralhado (HMAC) do usuário. Não guarda nome, e-mail nem foto.
   * O banco é acessado só pelo servidor do app (conta de serviço); as regras do Firestore negam todo acesso direto.
   * Se faltar configuração (segredos) ou o banco falhar, o app continua funcionando só com a sessão.
 
@@ -80,13 +80,23 @@ def _validas(valores, conhecidas: set[str]) -> set[str]:
     return {v for v in (valores or []) if isinstance(v, str) and v in conhecidas}
 
 
+def _posicoes_validas(valores, conhecidas: set[str]) -> dict[str, int]:
+    if not isinstance(valores, dict):
+        return {}
+    return {u: v for u, v in valores.items()
+            if u in conhecidas and isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 100}
+
+
 def carregar_se_preciso(feitas: set, conhecidas: set[str]):
     """Uma vez por sessão: junta o que está salvo na nuvem com o que já foi feito nesta sessão."""
     if not logado() or st.session_state.get("_prog_carregado"):
         return
     try:
         snap = _doc().get()
-        salvas = _validas((snap.to_dict() or {}).get("feitas"), conhecidas) if snap.exists else set()
+        dados = (snap.to_dict() or {}) if snap.exists else {}
+        salvas = _validas(dados.get("feitas"), conhecidas)
+        for url, i in _posicoes_validas(dados.get("posicao"), conhecidas).items():
+            st.session_state.setdefault(f"cartao:{url}", i)  # volta ao cartão em que parou
         novas = feitas - salvas
         feitas |= salvas
         st.session_state["_prog_carregado"] = True
@@ -104,7 +114,22 @@ def salvar(feitas: set):
     try:
         from google.cloud import firestore
 
-        _doc().set({"feitas": sorted(feitas), "atualizado": firestore.SERVER_TIMESTAMP})
+        # merge=True: grava só estes campos e preserva o resto do documento (ex.: as posições dos cartões)
+        _doc().set({"feitas": sorted(feitas), "atualizado": firestore.SERVER_TIMESTAMP}, merge=True)
+        st.session_state["_prog_erro"] = False
+    except Exception:
+        st.session_state["_prog_erro"] = True
+
+
+def guardar_posicao(url: str, cartao: int):
+    """Guarda em qual cartão (0, 1, 2...) a pessoa está nesta parada. Só grava se ela entrou com o Google."""
+    if not logado():
+        return
+    try:
+        from google.cloud import firestore
+
+        # merge=True muda só esta parada; nunca apaga a lista de concluídas nem as outras posições
+        _doc().set({"posicao": {url: int(cartao)}, "atualizado": firestore.SERVER_TIMESTAMP}, merge=True)
         st.session_state["_prog_erro"] = False
     except Exception:
         st.session_state["_prog_erro"] = True
@@ -117,6 +142,8 @@ def apagar_meus_dados(feitas: set):
         if d is not None:
             d.delete()
         feitas.clear()
+        for k in [k for k in st.session_state if str(k).startswith("cartao:")]:
+            del st.session_state[k]  # volta ao primeiro cartão de cada parada
         st.session_state["_prog_erro"] = False
         return True
     except Exception:
@@ -141,12 +168,12 @@ def barra_lateral(feitas: set):
     if st.session_state.get("_prog_erro"):
         st.warning("Não consegui falar com o banco agora. Seu progresso vale nesta sessão e eu tento de novo na próxima conclusão.")
     else:
-        st.caption("Cada parada concluída é gravada automaticamente.")
+        st.caption("Cada parada concluída e o cartão em que você parou são gravados automaticamente.")
     if st.button("Sair", key="prog_sair", width="stretch"):
         st.logout()
     with st.expander("Privacidade e dados"):
         st.markdown(
-            "Guardo **apenas a lista de paradas concluídas**, ligada a um identificador embaralhado — **sem nome, e-mail nem foto**. "
+            "Guardo **apenas a lista de paradas concluídas e o número do último cartão que você viu em cada parada**, ligados a um identificador embaralhado — **sem nome, e-mail nem foto**. "
             "O e-mail que aparece acima serve só para você saber em qual conta está; ele não é guardado. "
             "O login usa um cookie de sessão do Google/Streamlit só para manter você conectado."
         )

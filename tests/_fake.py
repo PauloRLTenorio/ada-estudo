@@ -22,11 +22,19 @@ class FakeDoc:
             raise RuntimeError("banco fora do ar")
         return _Snap(STORE.get(self.uid))
 
-    def set(self, dados):
+    def set(self, dados, merge=False):
         CHAMADAS["set"] += 1
         if self.falha:
             raise RuntimeError("banco fora do ar")
-        STORE[self.uid] = {k: v for k, v in dados.items()}
+        if not merge:
+            STORE[self.uid] = {k: v for k, v in dados.items()}
+            return
+        atual = STORE.setdefault(self.uid, {})
+        for k, v in dados.items():  # merge como no Firestore: mapas se fundem chave a chave
+            if isinstance(v, dict) and isinstance(atual.get(k), dict):
+                atual[k] = {**atual[k], **v}
+            else:
+                atual[k] = v
 
     def delete(self):
         CHAMADAS["delete"] += 1
