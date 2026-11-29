@@ -12,6 +12,11 @@ h1,h2,h3{font-family:Georgia,'Times New Roman',serif; letter-spacing:-.01em; col
 h1{font-weight:700;}
 [data-testid="stSidebar"]{background:var(--papel2); border-right:1px solid var(--linha);}
 [data-testid="stSidebarNav"] a{border-radius:10px;}
+/* progresso e login ficam no topo da barra lateral, acima da lista de paradas (que pode ficar longa) */
+[data-testid="stSidebarContent"]{display:flex; flex-direction:column;}
+[data-testid="stSidebarHeader"]{order:-3;}
+[data-testid="stSidebarUserContent"]{order:-2; padding-bottom:.5rem; margin-bottom:.5rem; border-bottom:1px solid var(--linha);}
+[data-testid="stSidebarNav"]{order:0;}
 
 /* cabeçalho de parada */
 .parada-topo{display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; margin-bottom:.2rem;}
