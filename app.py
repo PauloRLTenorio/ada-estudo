@@ -3,7 +3,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Estudo de Machine Learning", page_icon="🧭", layout="wide", initial_sidebar_state="expanded")
 
-from core import home, lesson as L, theme  # noqa: E402
+from core import home, lesson as L, privacidade, progresso, theme  # noqa: E402
 from core.registry import TRILHAS, carregar  # noqa: E402
 
 theme.aplicar()
@@ -33,11 +33,16 @@ for chave, lista in por_trilha.items():
     if itens:
         menu[TRILHAS[chave]["nome"]] = itens
 
+pg_privacidade = st.Page(privacidade.render, title="Privacidade", icon="🔒", url_path="privacidade")
+menu["Sobre"] = [pg_privacidade]
+
 total = sum(len(v) for v in por_trilha.values())
+progresso.carregar_se_preciso(L.feitas(), {les.url for v in por_trilha.values() for les in v})
 with st.sidebar:
     ok = len(L.feitas())
-    st.markdown("**Seu progresso nesta sessão**")
+    st.markdown("**Seu progresso**" + ("" if progresso.logado() else " nesta sessão"))
     st.progress(ok / total if total else 0, text=f"{ok} de {total} paradas")
+    progresso.barra_lateral(L.feitas())
 
 pg = st.navigation(menu)
 pg.run()

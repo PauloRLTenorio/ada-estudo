@@ -7,7 +7,7 @@ from typing import Callable
 
 import streamlit as st
 
-from core import theme
+from core import progresso, theme
 
 TIPOS = {"ideia": "ideia-c", "cuidado": "cuidado-c", "dica": "dica-c", "formula": "formula-c"}
 ROTULO_TIPO = {"ideia": "Ideia", "cuidado": "Cuidado", "dica": "Dica prática", "formula": "Fórmula"}
@@ -56,7 +56,10 @@ def feitas() -> set:
 
 
 def marcar(lesson: Lesson):
+    if lesson.url in feitas():
+        return
     feitas().add(lesson.url)
+    progresso.salvar(feitas())  # só grava se a pessoa entrou com o Google; senão não faz nada
 
 
 # ---------------------------------------------------------------- cartões

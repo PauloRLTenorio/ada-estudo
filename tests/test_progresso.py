@@ -1,0 +1,109 @@
+"""Progresso na nuvem: login opcional + Firestore (banco de mentira). Rode: python -m pytest tests/test_progresso.py -q"""
+import hashlib
+import hmac
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ)); sys.path.insert(0, str(RAIZ / "tests"))
+
+import _fake  # noqa: E402
+from streamlit.testing.v1 import AppTest  # noqa: E402
+
+HARNESS = str(RAIZ / "tests" / "_harness_progresso.py")
+A, B = "google-sub-111", "google-sub-222"
+
+
+def sessao(**cenario):
+    at = AppTest.from_file(HARNESS, default_timeout=60)
+    at.session_state["_cenario"] = cenario
+    at.run()
+    assert not at.exception, [str(e.value) for e in at.exception]
+    return at
+
+
+def uid(sub):
+    return hmac.new(b"pimenta-de-teste", sub.encode(), hashlib.sha256).hexdigest()[:40]
+
+
+def test_sem_login_nada_e_gravado():
+    _fake.reset()
+    at = sessao(logado=False, acao="marcar:t1-01-o-que-e-ml")
+    assert at.session_state["_saida"] == ["t1-01-o-que-e-ml"]      # vale na sessão
+    assert _fake.STORE == {} and _fake.CHAMADAS == {"get": 0, "set": 0, "delete": 0}  # mas nada vai ao banco
+
+
+def test_sem_configuracao_o_app_segue_funcionando():
+    _fake.reset()
+    at = sessao(configurado=False, logado=True, acao="marcar:t1-01-o-que-e-ml")
+    assert at.session_state["_saida"] == ["t1-01-o-que-e-ml"]
+    assert _fake.CHAMADAS["set"] == 0
+
+
+def test_login_grava_e_nova_sessao_recupera():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
+    assert _fake.STORE[uid(A)]["feitas"] == ["t1-01-o-que-e-ml"]
+    # "fecha e reabre o app" (nova sessão) com a mesma pessoa
+    at = sessao(logado=True, sub=A)
+    assert at.session_state["_saida"] == ["t1-01-o-que-e-ml"]
+    # e acumula
+    sessao(logado=True, sub=A, acao="marcar:t2-16-projeto-comandos")
+    assert sorted(_fake.STORE[uid(A)]["feitas"]) == ["t1-01-o-que-e-ml", "t2-16-projeto-comandos"]
+
+
+def test_outra_pessoa_nao_ve_o_progresso():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
+    at = sessao(logado=True, sub=B)
+    assert at.session_state["_saida"] == []
+    assert uid(B) not in _fake.STORE
+
+
+def test_so_grava_quando_ha_novidade():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
+    antes = _fake.CHAMADAS["set"]
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")      # já estava concluída
+    assert _fake.CHAMADAS["set"] == antes
+
+
+def test_falha_do_banco_nao_quebra_o_app():
+    _fake.reset()
+    at = sessao(logado=True, sub=A, falha=True, acao="marcar:t1-01-o-que-e-ml")
+    assert at.session_state["_saida"] == ["t1-01-o-que-e-ml"]      # continua valendo na sessão
+    assert at.session_state["_prog_erro"] is True
+
+
+def test_ids_desconhecidos_sao_ignorados():
+    _fake.reset()
+    _fake.STORE[uid(A)] = {"feitas": ["t1-01-o-que-e-ml", "<script>alert(1)</script>", 42, "inexistente"]}
+    at = sessao(logado=True, sub=A)
+    assert at.session_state["_saida"] == ["t1-01-o-que-e-ml"]
+
+
+def test_apagar_meus_dados():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
+    assert uid(A) in _fake.STORE
+    at = sessao(logado=True, sub=A, acao="apagar")
+    assert uid(A) not in _fake.STORE and at.session_state["_saida"] == []
+
+
+def test_privacidade_so_a_lista_e_id_embaralhado():
+    _fake.reset()
+    sessao(logado=True, sub=A, acao="marcar:t1-01-o-que-e-ml")
+    (chave, doc), = _fake.STORE.items()
+    assert A not in chave and "@" not in chave and len(chave) == 40          # id embaralhado, sem o sub nem e-mail
+    assert set(doc) == {"feitas", "atualizado"}                              # nada de nome, e-mail ou foto
+
+
+def test_progresso_concluido_antes_de_entrar_tambem_e_guardado():
+    _fake.reset()
+    _fake.STORE[uid(A)] = {"feitas": ["t1-02-modelar-na-pratica"]}
+    at = AppTest.from_file(HARNESS, default_timeout=60)
+    at.session_state["_cenario"] = {"logado": True, "sub": A}
+    at.session_state["_feitas"] = {"t1-01-o-que-e-ml"}                       # concluída antes do login
+    at.run()
+    assert not at.exception
+    assert sorted(_fake.STORE[uid(A)]["feitas"]) == ["t1-01-o-que-e-ml", "t1-02-modelar-na-pratica"]

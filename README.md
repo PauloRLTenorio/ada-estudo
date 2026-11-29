@@ -31,10 +31,15 @@ streamlit run app.py
 
 Abra http://localhost:8501. Não há banco de dados, chaves de API nem downloads: os dados vêm do próprio scikit-learn ou são gerados na hora.
 
+## Progresso salvo (opcional)
+
+Quem quiser pode **entrar com o Google** para guardar quais paradas concluiu. Sem entrar, nada é salvo. Só a lista de paradas é gravada (sem nome, e-mail nem foto), num Firestore acessado apenas pelo servidor do app, e dá para apagar tudo pela barra lateral. Como configurar: [docs/PROGRESSO.md](docs/PROGRESSO.md).
+
 ## Testar e validar
 
 ```bash
 python tests/test_paginas.py          # renderiza cada parada, em cada seção, e responde os quizzes
+python -m pytest tests/test_progresso.py -q   # progresso na nuvem (banco de mentira)
 python scripts/validar.py             # estrutura das paradas e verificação de privacidade/direitos
 ```
 
@@ -58,5 +63,5 @@ Veja **[docs/COMO-EDITAR.md](docs/COMO-EDITAR.md)** para criar ou alterar uma pa
 - Todo o conteúdo foi escrito **em palavras próprias** e os exemplos são originais. Não há textos, notebooks, datasets ou slides de terceiros neste repositório.
 - Os dados dos laboratórios são **públicos** (conjuntos do scikit-learn) ou **sintéticos**.
 - Alguns experimentos usam bases públicas de saúde (tumores de mama, diabetes) **apenas para estudo**: nada aqui é instrumento de diagnóstico.
-- Sem rastreamento, sem cookies, sem envio de dados: o progresso fica só na sessão do navegador.
+- Sem anúncios nem rastreamento. Sem entrar, nada é gravado. Entrando (opcional), só a lista de paradas concluídas é guardada, e pode ser apagada a qualquer momento.
 - Projeto independente, sem fins lucrativos.

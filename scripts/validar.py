@@ -104,7 +104,7 @@ except Exception:  # sem git (ainda): varre o disco, ignorando o que o .gitignor
     rastreados = [str(p.relative_to(RAIZ)) for p in RAIZ.rglob("*") if p.is_file()
                   and not any(x in p.parts for x in (".venv", "_trabalho", "__pycache__", ".git", ".pytest_cache"))]
 termos = ["Paulo Roberto", "1460022", "lms.ada.tech", "lms-back", "gmail.com", "ada-lms-prd",
-          "caixaverso", "Especialista em IA", "turma 1460", "turma 1698", "turma1460", "turma1698", "_extraido"]
+          "caixaverso", "Especialista em IA", "BEGIN PRIVATE KEY", "client_secret = \"GOCSPX", "turma 1460", "turma 1698", "turma1460", "turma1698", "_extraido"]
 RE_ADA = re.compile(r"\bada\b", re.I)   # a palavra Ada (o algoritmo AdaBoost não casa)
 for f in filter(None, rastreados):
     p = RAIZ / f

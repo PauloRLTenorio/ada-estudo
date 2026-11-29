@@ -1,7 +1,7 @@
 """Página inicial: apresentação, como estudar e o mapa das trilhas."""
 import streamlit as st
 
-from core import theme
+from core import progresso, theme
 from core.lesson import feitas
 from core.registry import TRILHAS
 
@@ -24,6 +24,8 @@ def render(por_trilha, paginas):
     c3.markdown(theme.kpi(len(por_trilha["t2"]), "na Trilha 2"), unsafe_allow_html=True)
     c4.markdown(theme.kpi(f"{ok}/{total}", "concluídas nesta sessão"), unsafe_allow_html=True)
 
+    if progresso.disponivel() and not progresso.logado():
+        st.info("💾 Quer guardar o seu progresso? Use **Entrar com o Google** na barra lateral. Sem entrar, tudo funciona — só não fica salvo.")
     st.write("")
     a, b, c = st.columns(3)
     with a:
@@ -54,7 +56,15 @@ def render(por_trilha, paginas):
             st.page_link(paginas[les.url], label=f"{les.num}. {les.titulo}", icon=marca, help=les.ideia)
 
     st.markdown("---")
-    st.caption(
-        "Material de estudo independente, escrito em palavras próprias. "
-        "Sem rastreamento, sem cookies, sem envio de dados: seu progresso fica só nesta sessão do navegador."
-    )
+    if progresso.disponivel():
+        st.caption(
+            "Material de estudo independente, escrito em palavras próprias. Sem anúncios e sem rastreamento. "
+            "Entrar com o Google é **opcional**: sem entrar, nada é salvo e o progresso vale só nesta sessão; "
+            "entrando, guardo apenas **quais paradas você concluiu** (sem nome, e-mail nem foto) e você pode apagar tudo a qualquer momento. "
+            "Detalhes na página **Privacidade**."
+        )
+    else:
+        st.caption(
+            "Material de estudo independente, escrito em palavras próprias. "
+            "Sem rastreamento, sem cookies, sem envio de dados: seu progresso fica só nesta sessão do navegador."
+        )
