@@ -11,32 +11,37 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("A sabedoria da multidão",
-         "Um único modelo erra de um jeito; vários modelos **diferentes** erram de jeitos diferentes — e combinar suas respostas costuma errar menos. "
-         "Isso é um **ensemble** (método de conjunto). Os três grandes sabores são **bagging**, **boosting** e **stacking**."),
+         "Um único modelo erra de um jeito. Vários modelos **diferentes** erram de jeitos diferentes, e combinar as respostas costuma errar menos. "
+         "É como pedir a opinião de vários especialistas em vez de um só.\n\n"
+         "Isso se chama **ensemble** (método de conjunto). Os três grandes sabores são **bagging**, **boosting** e **stacking**.",
+         destaque="Muitos modelos medianos juntos podem superar um só."),
     Card("Bagging",
-         "*Bootstrap AGGregatING*: \n\n1. Sorteie várias amostras **com reposição** do treino (cada uma é um *bootstrap*).\n"
-         "2. Treine um modelo (geralmente uma árvore) em cada amostra, **em paralelo**.\n3. Combine: **voto** (classificação) ou **média** (regressão).\n\n"
-         "Como cada modelo vê dados ligeiramente diferentes, os erros aleatórios se cancelam: o bagging **reduz a variância**.",
+         "O nome vem de *Bootstrap AGGregatING*.\n\n"
+         "1. Sorteie várias amostras do treino **com reposição**: um mesmo exemplo pode aparecer repetido, e outros ficam de fora. Cada amostra dessas é um **bootstrap**.\n"
+         "2. Treine um modelo (geralmente uma **árvore**, da parada anterior) em cada amostra, **em paralelo**.\n"
+         "3. Combine as respostas: **voto** (classificação) ou **média** (regressão).\n\n"
+         "Como cada modelo vê dados um pouco diferentes, os erros ao acaso se cancelam: o bagging **reduz a variância**.",
          destaque="Bagging estabiliza modelos instáveis, como árvores profundas."),
-    Card("Random Forest",
-         "É o bagging de árvores com um truque a mais: em cada divisão, a árvore só considera um **subconjunto aleatório de variáveis**. "
-         "Isso **descorrelaciona** as árvores — e árvores menos parecidas formam um comitê melhor.\n\n"
-         "Bônus: os exemplos que ficam de fora de cada bootstrap (**OOB**) servem de validação gratuita, e a floresta dá a **importância das variáveis**.",
+    Card("Random Forest (floresta aleatória)",
+         "É o bagging de árvores com um truque a mais: em cada divisão, a árvore só pode considerar um **subconjunto aleatório de colunas**. "
+         "Isso deixa as árvores **menos parecidas entre si**, e um comitê de membros diferentes é melhor.\n\n"
+         "Bônus: os exemplos que ficam de fora de cada bootstrap (**OOB**, *out-of-bag*) servem de **validação gratuita**, "
+         "e a floresta informa a **importância de cada coluna**.",
          tipo="ideia"),
     Card("Boosting",
-         "Em vez de modelos independentes, treina-os **em sequência**: cada novo modelo foca nos **erros dos anteriores**.\n\n"
-         "- **AdaBoost**: aumenta o peso dos exemplos que o modelo anterior errou.\n"
-         "- **Gradient Boosting / XGBoost / LightGBM**: cada árvore nova ajusta o **resíduo** (gradiente do erro) do conjunto até ali.\n\n"
-         "O boosting **reduz o viés** (e cuidado com a variância). Costuma dar as melhores notas em dados tabulares — com atenção ao overfitting.",
+         "Em vez de modelos independentes, o boosting treina os modelos **em sequência**: cada novo modelo foca nos **erros dos anteriores**.\n\n"
+         "- **AdaBoost:** aumenta o peso dos exemplos que o modelo anterior errou.\n"
+         "- **Gradient Boosting** (e variações como XGBoost e LightGBM): cada árvore nova tenta corrigir o **resíduo** (o erro, como na parada 3) do conjunto até ali.\n\n"
+         "O boosting **reduz o viés**. Costuma dar as melhores notas em dados de tabela, mas pede cuidado com o overfitting.",
          tipo="ideia"),
     Card("Stacking",
          "Treina modelos de **tipos diferentes** (por exemplo, logística, KNN e floresta) e usa um **modelo final** para aprender a combinar as previsões deles. "
-         "Mais complexo e custoso; compensa quando os modelos-base erram em lugares distintos.", tipo="dica"),
+         "É mais complexo e caro. Compensa quando os modelos erram em lugares diferentes.", tipo="dica"),
     Card("Quando usar cada um",
-         "- Modelo instável (árvore profunda), quer **estabilidade** → bagging / Random Forest.\n"
-         "- Modelo simples demais, quer **mais precisão** → boosting.\n"
-         "- Quer o máximo e tem tempo/dados → stacking, com validação cuidadosa.\n\n"
-         "Atenção: ensembles perdem a interpretabilidade de uma árvore só. Use **importância de variáveis** e outras ferramentas de explicação.",
+         "- Modelo instável (árvore profunda) e você quer **estabilidade**: bagging ou Random Forest.\n"
+         "- Modelo simples demais e você quer **mais precisão**: boosting.\n"
+         "- Quer o máximo e tem tempo e dados: stacking, com validação cuidadosa.\n\n"
+         "Atenção: um ensemble perde a facilidade de explicar de uma árvore só. Use a **importância das colunas** e outras ferramentas de explicação.",
          tipo="cuidado"),
 ]
 
@@ -65,8 +70,8 @@ def lab():
         a, b, c, d = st.columns(4)
         ds = a.selectbox("Dados", ml.DATASETS_2D, index=0, key="t112ds")
         nome = b.selectbox("Modelo", ["Árvore única", "Bagging de árvores", "Random Forest", "AdaBoost", "Gradient Boosting"], index=2, key="t112m")
-        n = c.slider("Nº de árvores", 1, 300, 100, key="t112n")
-        prof = d.slider("Profundidade máx.", 1, 12, 5, key="t112p")
+        n = c.slider("Nº de árvores", 1, 300, 100, key="t112n", help="Quantos modelos formam o comitê.")
+        prof = d.slider("Profundidade máx.", 1, 12, 5, key="t112p", help="Máximo de perguntas de cada árvore.")
         X, y = ml.dados2d(ds, 350, .45)
         Xt, Xe, yt, ye = train_test_split(X, y, test_size=.3, stratify=y, random_state=2)
         m = _mk(nome, n, prof).fit(Xt, yt)
@@ -77,7 +82,7 @@ def lab():
     with t2:
         a, b = st.columns(2)
         quem = a.selectbox("Modelo", ["Random Forest", "AdaBoost", "Gradient Boosting"], key="t112q")
-        prof = b.slider("Profundidade máx.", 1, 8, 3, key="t112qp")
+        prof = b.slider("Profundidade máx.", 1, 8, 3, key="t112qp", help="Máximo de perguntas de cada árvore.")
         X, y, _ = _bc()
         Xt, Xe, yt, ye = train_test_split(X, y, test_size=.3, stratify=y, random_state=0)
         ns = [1, 2, 5, 10, 20, 40, 80, 150, 250]
@@ -92,7 +97,7 @@ def lab():
         st.caption("Na floresta, mais árvores quase nunca pioram (a nota estabiliza). No boosting, árvores demais podem começar a decorar o treino.")
     with t3:
         X, y, nomes = _bc()
-        n = st.slider("Árvores da floresta", 20, 300, 150, 10, key="t112i")
+        n = st.slider("Árvores da floresta", 20, 300, 150, 10, key="t112i", help="Tamanho do comitê.")
         m = RandomForestClassifier(n_estimators=n, random_state=0, oob_score=True, n_jobs=1).fit(X, y)
         imp = m.feature_importances_; ordem = np.argsort(imp)[::-1][:12]
         f, ax = ml.fig(7, 4.2)
@@ -108,17 +113,22 @@ LESSON = Lesson(
     titulo="Ensembles: Bagging, Random Forest e Boosting",
     ideia="Combinar muitos modelos fracos em um modelo forte — de duas maneiras muito diferentes.",
     duracao="18 min", cards=CARDS, lab=lab, lab_titulo="Laboratório",
+    lab_objetivo='Três abas para ver as florestas e o boosting em ação.\n\n- **Aba 1:** *Dados* é o formato dos pontos (Luas, Círculos, Blocos, Linear, XOR). *Modelo* é o método combinado. *Nº de árvores* é o tamanho do comitê. *Profundidade máx.* é o limite de perguntas de cada árvore.\n- **Aba 2:** vê o que acontece quando o comitê cresce (dados reais de câncer de mama).\n- **Aba 3:** descobre quais colunas a floresta mais usa.',
+    lab_observe='- **Aba 1:** compare a **Árvore única** (fronteira recortada e instável) com a **Random Forest** (suavizada pelo voto de muitas árvores).\n- **Aba 2:** na floresta, mais árvores quase nunca pioram: a nota estabiliza. No boosting, árvores demais podem começar a decorar o treino (a linha de treino sobe e a de teste não).\n- **Aba 3:** as barras maiores são as colunas que mais reduzem a impureza. Isso é **associação**, não prova de causa. A acurácia OOB é a validação “de graça”.',
     quiz=[
-        Q("O bagging reduz principalmente…", ["O viés", "A variância", "O número de variáveis", "O tempo de treino"], 1,
-          "Médias/votos de modelos treinados em amostras diferentes estabilizam as previsões."),
+        Q("O bagging reduz principalmente…", ["O viés", "A variância", "O número de colunas", "O tempo de treino"], 1,
+          "A média ou o voto de modelos treinados em amostras diferentes estabiliza as previsões."),
         Q("O que a Random Forest acrescenta ao bagging de árvores?",
-          ["Pesos para os erros", "Sorteio de um subconjunto de variáveis em cada divisão", "Menos dados", "Uma rede neural"], 1,
-          "Isso descorrelaciona as árvores e melhora o comitê."),
-        Q("No boosting, cada novo modelo…", ["É treinado independentemente", "Foca nos erros dos modelos anteriores", "Usa só a classe minoritária", "Substitui o anterior"], 1,
-          "O treino é sequencial e corrige o que ficou mal."),
+          ["Pesos para os erros", "Sorteio de um subconjunto de colunas em cada divisão", "Menos dados", "Uma rede neural"], 1,
+          "Isso deixa as árvores menos parecidas entre si e melhora o comitê."),
+        Q("No boosting, cada novo modelo…", ["É treinado de forma independente", "Foca nos erros dos modelos anteriores", "Usa só a classe rara", "Substitui o anterior"], 1,
+          "O treino é em sequência e corrige o que ficou mal."),
         Q("As amostras que ficam de fora de cada bootstrap (OOB) servem para…",
-          ["Aumentar o treino", "Estimar o desempenho sem precisar separar um teste", "Escolher o limiar", "Reduzir variáveis"], 1,
+          ["Aumentar o treino", "Estimar o desempenho sem precisar separar um teste", "Escolher o limiar", "Reduzir colunas"], 1,
           "Cada árvore é avaliada nos exemplos que ela não viu."),
+        Q("O que significa “com reposição” ao sortear um bootstrap?",
+          ["Um mesmo exemplo pode aparecer mais de uma vez na amostra", "Todos os exemplos aparecem uma só vez", "Os exemplos são removidos do conjunto original", "A amostra tem sempre metade dos dados"], 0,
+          "Depois de sorteado, o exemplo volta ao “saco”, então pode ser sorteado de novo. Alguns exemplos ficam de fora (os OOB)."),
     ],
     codigo='''
 from sklearn.datasets import load_breast_cancer
@@ -126,18 +136,23 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier,
 from sklearn.model_selection import cross_val_score
 from sklearn.tree import DecisionTreeClassifier
 
+# Dados reais: exames de câncer de mama
 X, y = load_breast_cancer(return_X_y=True)
+
+# Uma árvore sozinha e três ensembles
 modelos = {
     "árvore": DecisionTreeClassifier(random_state=0),
     "random forest": RandomForestClassifier(300, random_state=0),
     "adaboost": AdaBoostClassifier(n_estimators=200, random_state=0),
     "gradient boosting": GradientBoostingClassifier(random_state=0),
 }
+# Compara todos com validação cruzada (média ± desvio)
 for nome, m in modelos.items():
     s = cross_val_score(m, X, y, cv=5)
     print(f"{nome:18s} {s.mean():.3f} ± {s.std():.3f}")
 
+# oob_score=True usa os exemplos "de fora" de cada bootstrap como validação gratuita
 rf = RandomForestClassifier(300, oob_score=True, random_state=0).fit(X, y)
-print("OOB:", rf.oob_score_, "| maior importância:", rf.feature_importances_.argmax())
+print("OOB:", rf.oob_score_, "| coluna mais importante:", rf.feature_importances_.argmax())
 ''',
 )

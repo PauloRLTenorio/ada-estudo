@@ -63,6 +63,8 @@ for l in todas:
             erros.append(f"{pre} quiz inválido: {q.pergunta[:50]}")
         if len(set(q.opcoes)) != len(q.opcoes):
             erros.append(f"{pre} quiz com opções repetidas: {q.pergunta[:50]}")
+    if len(l.lab_objetivo.strip()) < 60 or len(l.lab_observe.strip()) < 40:
+        erros.append(f"{pre} laboratório sem 'o que você vai descobrir' (lab_objetivo) ou sem 'o que observar' (lab_observe)")
     if len(l.codigo.strip()) < 80:
         erros.append(f"{pre} sem código de exemplo")
     try:

@@ -20,23 +20,31 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("Seu laboratório livre",
-         "Aqui não há roteiro: **escolha os dados, escolha o modelo, mexa nos hiperparâmetros** e veja o resultado. "
-         "É o lugar para testar hipóteses — “e se eu aumentar o k?”, “e se eu não padronizar?” — sem escrever uma linha.",
+         "Aqui não há roteiro. **Escolha os dados, escolha o modelo, mexa nos hiperparâmetros** e veja o resultado. "
+         "É o lugar para testar ideias: “e se eu aumentar o k?”, “e se eu não padronizar?”, sem escrever uma linha de código.",
          destaque="No fim, o simulador escreve o código equivalente do que você montou."),
+    Card("Os dados disponíveis",
+         "Há dois grupos de dados:\n\n"
+         "- **Dados 2D simulados** (Luas, Círculos, Blocos, Linear, XOR): só duas colunas, então você consegue **ver** a fronteira de decisão.\n"
+         "- **Dados reais**: *câncer de mama* (2 classes), *vinhos* (3 tipos de vinho, segundo medidas químicas), *íris* (3 espécies de flor, segundo medidas das pétalas) "
+         "e *dígitos* (imagens 8×8 de números escritos à mão, 10 classes).\n\n"
+         "Nos dados reais há muitas colunas, então o gráfico mostra uma **“sombra” em 2D** feita pelo PCA, uma técnica de resumir colunas que você verá na Trilha 2.",
+         tipo="dica"),
     Card("Como usar bem",
-         "1. Comece pelos dados 2D (Luas, Círculos…): dá para **ver** a fronteira.\n"
-         "2. Troque de modelo mantendo os dados e compare formas e notas.\n"
-         "3. Passe para dados reais (câncer, vinhos, dígitos) e olhe a validação cruzada, não só o teste.\n"
+         "1. Comece pelos dados 2D (Luas, Círculos…), em que dá para **ver** a fronteira.\n"
+         "2. Troque de modelo mantendo os dados e compare as formas e as notas.\n"
+         "3. Passe para os dados reais e olhe a validação cruzada, não só o teste.\n"
          "4. Desligue a padronização e veja quem sofre (KNN, SVM, redes) e quem não liga (árvores, florestas).",
          tipo="dica"),
     Card("O que observar",
-         "- **Treino ≫ teste**: sobreajuste → simplifique ou regularize.\n"
-         "- **Os dois baixos**: subajuste → mais complexidade ou melhores variáveis.\n"
-         "- **Teste instável** de uma divisão para outra → olhe a validação cruzada e seu desvio.\n"
-         "- Em várias classes, a **matriz de confusão** mostra quais se confundem.", tipo="ideia"),
+         "- **Treino bem acima do teste:** sobreajuste. Simplifique ou regularize.\n"
+         "- **Os dois baixos:** subajuste. Aumente a complexidade ou use colunas melhores.\n"
+         "- **Teste que muda muito** de uma divisão para outra: olhe a validação cruzada e o seu desvio.\n"
+         "- Com **várias classes**, a **matriz de confusão** mostra quais classes são confundidas entre si. O **F1 macro** é o F1 (parada 7) calculado para cada classe e depois tirada a média.",
+         tipo="ideia"),
     Card("Modelos que ainda vão aparecer",
-         "O simulador já inclui **SVM** e **rede neural (MLP)**: vocês vão estudá-los a fundo na **Trilha 2**. "
-         "Aproveite para dar uma espiada neles antes — e voltar aqui depois para comparar.", tipo="dica"),
+         "O simulador também tem a **SVM** e a **rede neural (MLP)**. Vamos estudá-las a fundo na **Trilha 2**. "
+         "Aproveite para dar uma espiada nelas agora e voltar aqui depois para comparar.", tipo="dica"),
 ]
 
 DADOS_REAIS = {"Câncer de mama (2 classes, 30 var.)": load_breast_cancer, "Vinhos (3 classes, 13 var.)": load_wine,
@@ -107,11 +115,11 @@ def lab():
         nome_d = st.selectbox("Conjunto", ml.DATASETS_2D + list(DADOS_REAIS), key="t115dados", label_visibility="collapsed")
         n, ruido = 320, 0.35
         if nome_d in ml.DATASETS_2D:
-            n = st.slider("Pontos", 100, 800, 320, 20, key="t115n2d"); ruido = st.slider("Ruído", 0.05, 0.8, 0.35, 0.05, key="t115r2d")
-        teste = st.slider("Fração de teste", 0.1, 0.5, 0.3, 0.05, key="t115te")
+            n = st.slider("Pontos", 100, 800, 320, 20, key="t115n2d", help="Quantos pontos existem."); ruido = st.slider("Ruído", 0.05, 0.8, 0.35, 0.05, key="t115r2d", help="O quanto os pontos se misturam.")
+        teste = st.slider("Fração de teste", 0.1, 0.5, 0.3, 0.05, key="t115te", help="Quanto dos dados fica guardado para o teste.")
         st.markdown("**2 · Modelo**")
         nome_m = st.selectbox("Algoritmo", MODELOS, key="t115m", label_visibility="collapsed")
-        escala = st.checkbox("Padronizar variáveis (StandardScaler)", value=nome_m in PRECISA_ESCALA, key=f"t115esc{nome_m}")
+        escala = st.checkbox("Padronizar variáveis (StandardScaler)", value=nome_m in PRECISA_ESCALA, key=f"t115esc{nome_m}", help="Põe as colunas na mesma régua antes do modelo.")
         P = _params(nome_m)
     X, y, nomes, eh2d = _carregar(nome_d, n, ruido)
     Xt, Xe, yt, ye = train_test_split(X, y, test_size=teste, stratify=y, random_state=0)
@@ -188,14 +196,19 @@ LESSON = Lesson(
     estados_teste=[{"t115dados": d} for d in ["Círculos", "XOR", "Câncer de mama (2 classes, 30 var.)", "Vinhos (3 classes, 13 var.)",
                                                "Íris (3 classes, 4 var.)", "Dígitos 8×8 (10 classes, 64 var.)"]]
                   + [{"t115m": m} for m in MODELOS],
+    lab_objetivo='Monte o seu experimento. Dá para fazer três coisas.\n\n- **1 · Dados:** escolha o conjunto (2D simulado ou real). Nos 2D, controle *Pontos* e *Ruído*. *Fração de teste* é quanto fica guardado para o teste.\n- **2 · Modelo:** escolha o algoritmo, ligue ou desligue a padronização e ajuste os hiperparâmetros dele (aparecem logo abaixo).\n- **Resultado:** veja o gráfico, as notas e o aviso de diagnóstico. Abra o “Código equivalente” no fim para levar o código do que você montou.',
+    lab_observe='- Compare **Acurácia no treino** com **no teste**: uma diferença grande é sobreajuste. Um aviso aparece quando isso acontece.\n- A **Validação cruzada** (média ± desvio) é mais confiável que uma divisão só.\n- Nos dados 2D, olhe a forma da fronteira de cada modelo: reta (logística), retângulos (árvore), curvas suaves (SVM, KNN).',
     quiz=[
         Q("Treino em 100% e teste em 82%. O diagnóstico mais provável é…", ["Subajuste", "Sobreajuste", "Dados perfeitos", "Escala errada"], 1,
-          "Grande diferença entre treino e teste indica que o modelo decorou o treino."),
-        Q("Qual desses modelos é mais prejudicado por variáveis sem padronização?", ["Random Forest", "Árvore de decisão", "KNN", "Gradient Boosting"], 2,
-          "KNN usa distâncias: a variável de maior escala domina."),
+          "Uma grande diferença entre treino e teste indica que o modelo decorou o treino."),
+        Q("Qual desses modelos é mais prejudicado por colunas sem padronização?", ["Random Forest", "Árvore de decisão", "KNN", "Gradient Boosting"], 2,
+          "O KNN usa distâncias: a coluna de maior escala domina."),
         Q("Para comparar dois modelos de forma mais confiável, você deve olhar…",
           ["Apenas uma divisão treino/teste", "A média e o desvio da validação cruzada", "Só o tempo de treino", "O número de parâmetros"], 1,
           "A validação cruzada reduz a dependência de uma divisão específica."),
+        Q("Treino e teste ambos baixos (por exemplo, 60% e 58%). O diagnóstico mais provável é…",
+          ["Sobreajuste", "Subajuste (o modelo é simples demais)", "Vazamento de dados", "Excesso de dados"], 1,
+          "Se o modelo erra até no treino, ele não conseguiu capturar o padrão."),
     ],
     codigo='''
 # O Simulador gera o código do que você montou (veja o painel “Código equivalente”).

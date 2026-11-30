@@ -7,35 +7,47 @@ from core import ml
 from core.lesson import Card, Lesson, Q
 
 CARDS = [
-    Card("Acertar não basta: depende do erro",
-         "Um modelo pode ter 99% de acurácia e ser inútil — por exemplo, se só 1% dos casos são fraude e ele diz “nunca é fraude”. "
-         "Escolher a métrica certa é escolher **qual erro custa mais** para o seu problema."),
+    Card("Acertar não basta",
+         "Imagine um banco em que só **1% das transações** são fraude. Um modelo que diz “nunca é fraude” acerta **99%** das vezes e não serve para nada, "
+         "porque não pega nenhuma fraude.\n\n"
+         "Escolher a **métrica** certa (a régua de avaliação) é escolher **qual erro custa mais** para o seu problema.",
+         destaque="Uma nota alta pode esconder um modelo inútil."),
     Card("Matriz de confusão",
-         "É a tabela que cruza o real com o previsto (classe positiva = a que você quer encontrar):\n\n"
+         "É uma tabela que cruza o que era **real** com o que o modelo **previu**. A classe **positiva** é a que você quer encontrar (a fraude, a doença).\n\n"
          "|  | prevê positivo | prevê negativo |\n|---|---|---|\n| **real positivo** | VP (acerto) | FN (perdeu o caso) |\n| **real negativo** | FP (falso alarme) | VN (acerto) |\n\n"
+         "- **VP** (verdadeiro positivo): era positivo e o modelo disse positivo.\n"
+         "- **VN** (verdadeiro negativo): era negativo e o modelo disse negativo.\n"
+         "- **FP** (falso positivo): era negativo, mas o modelo disse positivo. É o **alarme falso**.\n"
+         "- **FN** (falso negativo): era positivo, mas o modelo disse negativo. É o **caso perdido**.\n\n"
          "Todas as métricas de classificação saem dessas quatro células.", destaque="FN = perdeu um caso real. FP = alarme falso."),
     Card("Acurácia, precisão e revocação",
-         "- **Acurácia** = (VP+VN) / total. Boa quando as classes são equilibradas.\n"
-         "- **Precisão** = VP / (VP+FP): *dos que eu marquei como positivo, quantos eram?* Importa quando o falso alarme é caro.\n"
-         "- **Revocação (recall)** = VP / (VP+FN): *dos positivos reais, quantos eu achei?* Importa quando perder um caso é caro.\n\n"
+         "- **Acurácia** = (VP+VN) / total. A porcentagem de acertos. Boa quando as classes são equilibradas.\n"
+         "- **Precisão** = VP / (VP+FP). *Dos que eu marquei como positivo, quantos eram?* Importa quando o falso alarme é caro.\n"
+         "- **Revocação** (recall) = VP / (VP+FN). *Dos positivos reais, quantos eu achei?* Importa quando perder um caso é caro.\n\n"
+         "Exemplo: o modelo marcou 10 fraudes e acertou 8; no total havia 16 fraudes. Precisão = 8/10 = 80%. Revocação = 8/16 = 50%.\n\n"
          "Precisão e revocação puxam em direções opostas: aumentar uma costuma reduzir a outra.", tipo="formula"),
-    Card("F1-score",
-         "Resume precisão e revocação em um número, pela **média harmônica**:\n\n"
+    Card("F1-score: as duas em um número",
+         "O **F1** resume precisão e revocação em um número só, pela **média harmônica**:\n\n"
          "$$F_1=2\\cdot\\frac{\\text{precisão}\\cdot\\text{revocação}}{\\text{precisão}+\\text{revocação}}$$\n\n"
-         "A média harmônica é severa: se uma das duas for baixa, o F1 cai muito. Ótimo para classes desbalanceadas.", tipo="formula"),
-    Card("Curva ROC e AUC",
-         "Variando o **limiar** de 0 a 1, cada valor dá um par (taxa de falsos positivos, taxa de verdadeiros positivos). "
-         "A curva desses pares é a **ROC**. A área embaixo dela, a **AUC**, mede o quanto o modelo **ordena** bem positivos acima de negativos, sem depender de um limiar.\n\n"
-         "AUC = 0,5 é palpite; AUC = 1 é separação perfeita.",
-         destaque="AUC avalia a qualidade do ranking; o limiar escolhe o ponto de operação."),
+         "A média harmônica é severa: se uma das duas for baixa, o F1 cai muito. Por isso é ótimo quando as classes são desbalanceadas.", tipo="formula"),
+    Card("Limiar, curva ROC e AUC",
+         "Na parada anterior você viu o **limiar**. Se você o move de 0 a 1, o modelo muda o seu comportamento a cada valor: "
+         "com limiar baixo ele acha mais positivos (e erra mais alarmes); com limiar alto é mais seletivo.\n\n"
+         "A **curva ROC** desenha, para cada limiar, quantos positivos reais o modelo achou (eixo vertical) contra quantos negativos ele marcou por engano (eixo horizontal). "
+         "A área embaixo dela é a **AUC**: mede o quanto o modelo **ordena** os positivos acima dos negativos, sem depender de um limiar específico.\n\n"
+         "AUC = 0,5 é palpite (a linha tracejada). AUC = 1 é separação perfeita.",
+         destaque="AUC mede a qualidade do ranking. O limiar escolhe o ponto de operação."),
     Card("Métricas de regressão",
-         "- **MAE** — erro absoluto médio: na unidade do alvo, robusto a outliers.\n"
-         "- **MSE / RMSE** — erro quadrático (e sua raiz): pune erros grandes.\n"
-         "- **MAPE** — erro percentual médio: fácil de comunicar, mas explode perto de zero.\n"
-         "- **R²** — fração da variância do alvo explicada pelo modelo (1 = perfeito; 0 = igual a prever a média).", tipo="formula"),
+         "Para prever **números**, as métricas medem o tamanho do erro:\n\n"
+         "- **MAE:** erro absoluto médio, na unidade do alvo (robusto a outliers).\n"
+         "- **MSE e RMSE:** erro quadrático (e sua raiz quadrada, que volta à unidade do alvo). Punem muito os erros grandes.\n"
+         "- **MAPE:** erro percentual médio. Fácil de comunicar, mas explode quando o valor real é perto de zero.\n"
+         "- **R²:** fração da variação do alvo explicada pelo modelo (1 = perfeito; 0 = igual a prever a média).", tipo="formula"),
     Card("Escolha pelo custo do erro",
-         "Faça a pergunta de negócio antes da técnica: *“o que dói mais, perder um caso ou incomodar alguém à toa?”* "
-         "Triagem médica → revocação alta. Aprovação automática de benefício → precisão alta. Dois casos equilibrados → F1 ou AUC.",
+         "Faça a pergunta de negócio antes da técnica: *“o que dói mais, perder um caso ou incomodar alguém à toa?”*\n\n"
+         "- Triagem médica: **revocação** alta (não perder doentes).\n"
+         "- Aprovação automática de um benefício: **precisão** alta (não aprovar indevido).\n"
+         "- Os dois importam: **F1** ou **AUC**.",
          tipo="dica"),
 ]
 
@@ -52,10 +64,10 @@ def lab():
     t1, t2 = st.tabs(["🎯 Classificação", "📏 Regressão"])
     with t1:
         a, b, c, d = st.columns(4)
-        n = a.slider("Exemplos", 200, 3000, 1000, 100, key="t107n")
-        prev = b.slider("% de positivos", 1, 50, 20, key="t107p") / 100
-        sep = c.slider("Separação das classes", 0.0, 4.0, 1.8, 0.2, key="t107s")
-        lim = d.slider("Limiar", 0.05, 0.95, 0.5, 0.05, key="t107l")
+        n = a.slider("Exemplos", 200, 3000, 1000, 100, key="t107n", help="Quantos casos existem.")
+        prev = b.slider("% de positivos", 1, 50, 20, key="t107p", help="Que porcentagem dos casos é do tipo raro que queremos achar.") / 100
+        sep = c.slider("Separação das classes", 0.0, 4.0, 1.8, 0.2, key="t107s", help="Quanto os dois tipos de caso se diferenciam. 0 = impossível distinguir.")
+        lim = d.slider("Limiar", 0.05, 0.95, 0.5, 0.05, key="t107l", help="A partir desta probabilidade o modelo diz “positivo”.")
         y, p = _scores(n, prev, sep)
         pred = (p >= lim).astype(int)
         cm = confusion_matrix(y, pred, labels=[0, 1])
@@ -80,9 +92,9 @@ def lab():
         st.caption("Mova o limiar: precisão e revocação trocam de lugar; o ponto laranja desliza sobre a curva ROC. A AUC não depende do limiar: ela muda com a separação das classes.")
     with t2:
         a, b, c = st.columns(3)
-        ruido = a.slider("Ruído do modelo", 0.5, 10.0, 3.0, 0.5, key="t107rr")
-        outl = b.slider("Previsões muito erradas (outliers)", 0, 10, 0, key="t107ro")
-        mx = c.slider("Escala do alvo (0 a …)", 10, 500, 100, 10, key="t107rm")
+        ruido = a.slider("Ruído do modelo", 0.5, 10.0, 3.0, 0.5, key="t107rr", help="O tamanho dos erros normais do modelo.")
+        outl = b.slider("Previsões muito erradas (outliers)", 0, 10, 0, key="t107ro", help="Quantas previsões erram por muito.")
+        mx = c.slider("Escala do alvo (0 a …)", 10, 500, 100, 10, key="t107rm", help="O tamanho dos números que o modelo tenta prever.")
         r = np.random.default_rng(8)
         y = r.uniform(1, mx, 120); pr = y + r.normal(0, ruido, 120)
         if outl:
@@ -105,38 +117,42 @@ LESSON = Lesson(
     titulo="Métricas de avaliação",
     ideia="Medir bem é decidir qual tipo de erro importa — e escolher a régua certa para ele.",
     duracao="18 min", cards=CARDS, lab=lab, lab_titulo="Laboratório",
+    lab_objetivo='Há duas abas: uma para classificação e uma para regressão. Os dados são **simulados**, para você controlar o que acontece.\n\n- **Aba 1 (Classificação):** *Exemplos* = quantos casos; *% de positivos* = quantos são do tipo raro (a fraude); *Separação das classes* = o quanto o modelo consegue distinguir os dois tipos; *Limiar* = a partir de qual probabilidade ele diz “positivo”.\n- **Aba 2 (Regressão):** *Ruído do modelo* = o tamanho dos erros normais; *Previsões muito erradas* = quantos erros enormes; *Escala do alvo* = o tamanho dos números a prever.',
+    lab_observe='- **Aba 1:** mova o **limiar** e veja a matriz de confusão e a curva ROC mudarem: a precisão sobe quando a revocação cai. O ponto laranja desliza pela curva. Baixe a *% de positivos*: a acurácia fica alta mesmo com revocação baixa (um aviso aparece).\n- **Aba 2:** adicione *previsões muito erradas*: o RMSE e o MSE disparam, o MAE sobe pouco. Reduza a *escala do alvo*: o MAPE cresce, porque divide por valores pequenos.',
     quiz=[
-        Q("Uma doença rara afeta 1% das pessoas. Um modelo diz sempre “saudável”. Qual métrica o desmascara?",
+        Q("Uma doença rara afeta 1% das pessoas. Um modelo diz sempre “saudável”. Qual métrica mostra que ele não serve?",
           ["Acurácia", "Revocação", "Nenhuma", "Número de linhas"], 1,
           "A acurácia seria 99%, mas a revocação é 0%: nenhum doente é encontrado."),
-        Q("Precisão = ?", ["VP / (VP+FN)", "VP / (VP+FP)", "(VP+VN) / total", "VN / (VN+FP)"], 1,
-          "Dos que marcou como positivos, quantos realmente eram."),
+        Q("O modelo marcou 10 fraudes e acertou 8. Havia 16 fraudes no total. Qual é a precisão?",
+          ["50%", "80%", "62,5%", "16%"], 1,
+          "Precisão = VP / (VP+FP) = 8 / 10 = 80%. (A revocação seria 8 / 16 = 50%.)"),
         Q("Aumentar o limiar de decisão tende a…",
           ["Aumentar a revocação e reduzir a precisão", "Aumentar a precisão e reduzir a revocação",
-           "Não alterar nada", "Aumentar a AUC"], 1, "Mais exigente: menos positivos previstos, mais certos, mas perde mais casos reais."),
+           "Não alterar nada", "Aumentar a AUC"], 1, "O modelo fica mais exigente: marca menos positivos e acerta mais deles, mas perde mais casos reais."),
         Q("A AUC da curva ROC mede…",
-          ["O erro em reais", "Quão bem o modelo separa/ordena positivos e negativos independentemente do limiar",
+          ["O erro em reais", "Quão bem o modelo ordena positivos acima de negativos, independentemente do limiar",
            "A acurácia no limiar 0,5", "O tempo de treino"], 1, "É uma medida de ranking, independente do limiar."),
-        Q("Qual métrica de regressão é mais sensível a poucos erros enormes?", ["MAE", "RMSE", "R²", "Nenhuma"], 1,
+        Q("Qual métrica de regressão é mais sensível a poucos erros enormes?", ["MAE", "RMSE", "Nenhuma", "Todas igual"], 1,
           "O erro ao quadrado dá muito peso aos erros grandes."),
     ],
     codigo='''
 from sklearn.datasets import make_classification
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import (classification_report, confusion_matrix, roc_auc_score,
-                             precision_recall_fscore_support)
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score
 
+# Dados desbalanceados: 90% de uma classe e 10% da outra (a "fraude")
 X, y = make_classification(2000, weights=[0.9, 0.1], class_sep=1.0, random_state=0)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)
 m = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)
-proba = m.predict_proba(X_te)[:, 1]
+proba = m.predict_proba(X_te)[:, 1]             # probabilidade da classe positiva
 
+# Compara dois limiares: o padrão (0,5) e um mais sensível (0,2)
 for limiar in (0.5, 0.2):
     pred = (proba >= limiar).astype(int)
     print("limiar", limiar)
-    print(confusion_matrix(y_te, pred))
-    print(classification_report(y_te, pred, digits=3))
-print("AUC:", roc_auc_score(y_te, proba))
+    print(confusion_matrix(y_te, pred))                  # a matriz de confusão
+    print(classification_report(y_te, pred, digits=3))   # precisão, revocação e F1
+print("AUC:", roc_auc_score(y_te, proba))                # qualidade do ranking, sem depender do limiar
 ''',
 )

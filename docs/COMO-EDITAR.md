@@ -52,6 +52,8 @@ LESSON = Lesson(
     id="meu-assunto", trilha="t1", num=16, parte="Parte 6 · Algo novo",
     titulo="Meu assunto", ideia="Uma frase que resume a parada.", duracao="15 min",
     cards=CARDS, lab=lab,
+    lab_objetivo="O que você vai descobrir + o que cada controle faz (aparece antes do laboratório).",
+    lab_observe="O que olhar no resultado e o que concluir (aparece depois).",
     quiz=[Q("Pergunta?", ["A", "B", "C"], correta=1, explicacao="Por que B.")],
     codigo="print('exemplo mínimo que o leitor possa copiar e rodar')",
 )
@@ -89,3 +91,10 @@ Depois rode `python tests/test_paginas.py t1-16` e `python scripts/validar.py`.
 2. Em [share.streamlit.io](https://share.streamlit.io): *Create app* → escolha o repositório, a branch `main` e o arquivo `app.py`.
 3. A cada `git push`, o app é atualizado sozinho.
 4. Antes de publicar: `python tests/test_paginas.py && python scripts/validar.py`.
+
+## Padrão de escrita (para quem nunca estudou)
+
+- Cada termo técnico é explicado **na primeira vez que aparece**, com um exemplo do dia a dia.
+- O laboratório e o quiz só usam o que os cartões já ensinaram (ou paradas anteriores).
+- Todo laboratório tem `lab_objetivo` (o que vai descobrir e o que cada controle faz) e `lab_observe` (o que olhar e concluir). O validador exige os dois.
+- Frases curtas; um cartão, uma ideia; o destaque ("Para levar") resume em uma linha.

@@ -16,27 +16,31 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("Juntando tudo",
-         "Esta é a parada em que as peças anteriores se encaixam num **projeto completo**, do mesmo jeito que você faria no trabalho. "
-         "Os dados são a base pública de **tumores de mama** do scikit-learn (569 exames, 30 medidas) — usada aqui **só para estudo**, nunca para decidir nada de saúde."),
+         "Esta parada junta as peças anteriores em um **projeto completo**, do mesmo jeito que você faria no trabalho. "
+         "Os dados são uma base pública de **tumores de mama** (569 exames, 30 medidas por exame), usada aqui **só para estudo**, nunca para decidir nada de saúde.\n\n"
+         "O roteiro tem 6 etapas, e o projeto guiado do laboratório percorre as principais.",
+         destaque="Um projeto de dados é uma sequência de decisões, não só um modelo."),
     Card("1 · Formular o problema",
          "Antes de tocar nos dados, responda: *o que quero prever e qual erro dói mais?* Aqui, a classe positiva é **tumor maligno**. "
-         "Deixar passar um maligno (falso negativo) é muito pior que pedir um exame a mais (falso positivo) → vamos priorizar **revocação**, sem esquecer a precisão.",
+         "Deixar passar um maligno (falso negativo) é muito pior do que pedir um exame a mais (falso positivo). "
+         "Então vamos priorizar a **revocação** (achar os malignos), sem esquecer a precisão (parada 7).",
          tipo="dica"),
     Card("2 · Conhecer os dados",
-         "Olhe o formato, os tipos, valores ausentes, o **balanceamento** do alvo e a escala das variáveis. "
-         "Aqui: sem valores nulos, ~63% benignos e ~37% malignos (levemente desbalanceado), variáveis em escalas diferentes → **padronizar**."),
+         "Olhe o formato, os tipos, os valores ausentes, o **balanceamento** do alvo e a escala das colunas. "
+         "Aqui: sem valores nulos, cerca de 63% benignos e 37% malignos (levemente desbalanceado), e colunas em escalas diferentes, então vamos **padronizar** (parada 5)."),
     Card("3 · Separar antes de tudo",
-         "Divida em **treino e teste** (estratificado) logo no início e deixe o teste trancado. Todo o resto — comparar modelos, afinar — usa **validação cruzada no treino**.",
+         "Divida em **treino e teste** (estratificado) logo no início e deixe o teste trancado. Todo o resto (comparar modelos, afinar ajustes) usa **validação cruzada dentro do treino** (parada 8).",
          tipo="cuidado"),
     Card("4 · Baseline e comparação",
-         "Comece com um **baseline** (um modelo “bobo”, como prever sempre a classe mais comum): qualquer modelo útil precisa vencê-lo. "
-         "Depois compare candidatos por validação cruzada — média e desvio — dentro de **pipelines** com escala quando preciso."),
+         "Comece com um **baseline**: um modelo “bobo” (aqui, prever sempre a classe mais comum). Qualquer modelo útil precisa **vencê-lo**. "
+         "Depois compare os candidatos por validação cruzada, olhando média e desvio, dentro de **pipelines** com padronização quando for preciso."),
     Card("5 · Afinar e confirmar",
-         "Escolha o melhor candidato e afine os hiperparâmetros com `GridSearchCV`. Só então use o **teste, uma única vez**, e olhe: matriz de confusão, ROC/AUC e o efeito do **limiar**.",
+         "Escolha o melhor candidato e afine os hiperparâmetros com `GridSearchCV` (parada 13). Só então use o **teste, uma única vez**, e olhe: "
+         "a matriz de confusão, a curva ROC e a AUC, e o efeito do **limiar** (paradas 6 e 7).",
          destaque="Teste usado uma vez = nota honesta."),
     Card("6 · Explicar e entregar",
-         "Um modelo que ninguém entende não vira decisão. Mostre **quais variáveis pesam** e descreva limites e riscos. "
-         "Entregue o pipeline salvo (`joblib`), com o limiar escolhido e o monitoramento previsto. Abaixo, você faz esse caminho na prática.", tipo="ideia"),
+         "Um modelo que ninguém entende não vira decisão. Mostre **quais colunas pesam**, descreva limites e riscos, e entregue o pipeline salvo "
+         "(com a biblioteca `joblib`), junto do limiar escolhido e de um plano para acompanhar o modelo depois. No laboratório, você faz esse caminho na prática.", tipo="ideia"),
 ]
 
 
@@ -98,7 +102,7 @@ def lab():
             ax2.hist(X.loc[y == k, col], bins=20, alpha=.65, color=cor, label=nome)
         ax2.legend(); ax2.set_title(f"Distribuição de “{col}” por classe")
         ml.mostrar(f)
-        st.selectbox("Variável para a distribuição", list(X.columns), index=0, key="t114col")
+        st.selectbox("Variável para a distribuição", list(X.columns), index=0, key="t114col", help="Escolha uma das 30 medidas para ver como ela difere entre benignos e malignos.")
         st.caption("Sem nulos e com separação visível em várias medidas — bom sinal. Note as escalas (veja a tabela): vamos padronizar.")
     elif passo == "② Comparar":
         escolha = st.multiselect("Candidatos", ["Baseline (classe mais comum)", "Regressão logística", "KNN", "Random Forest", "Gradient Boosting"],
@@ -126,7 +130,7 @@ def lab():
     elif passo == "④ Teste final":
         qual = st.selectbox("Modelo", ["Regressão logística", "Random Forest", "Gradient Boosting"], key="t114teste")
         b = _final(qual); prob = b.predict_proba(Xe)[:, 1]
-        lim = st.slider("Limiar para chamar de “maligno”", 0.05, 0.95, 0.5, 0.05, key="t114lim")
+        lim = st.slider("Limiar para chamar de “maligno”", 0.05, 0.95, 0.5, 0.05, key="t114lim", help="A partir desta probabilidade o modelo diz “maligno”.")
         pred = (prob >= lim).astype(int); cm = confusion_matrix(ye, pred, labels=[1, 0])
         f, (ax1, ax2) = ml.plt.subplots(1, 2, figsize=(10.5, 4))
         ml.matriz_confusao(ax1, cm, ("maligno", "benigno")); ax1.set_title("Matriz de confusão (teste)")
@@ -165,18 +169,20 @@ LESSON = Lesson(
     ideia="Todo o caminho em uma parada: problema, dados, baseline, comparação, ajuste, teste final e uso.",
     duracao="25 min", cards=CARDS, lab=lab, lab_titulo="Projeto guiado",
     estados_teste=[{"t114passo": p} for p in ["② Comparar", "③ Afinar", "④ Teste final", "⑤ Usar o modelo"]],
+    lab_objetivo='O laboratório é um **projeto guiado em 5 passos**. Percorra na ordem pelos botões no alto: ① Dados, ② Comparar, ③ Afinar, ④ Teste final, ⑤ Usar o modelo.\n\n- **① Dados:** explore a tabela e escolha uma coluna para ver como ela se distribui em cada classe.\n- **② Comparar:** escolha candidatos e compare as notas deles na validação cruzada.\n- **③ Afinar:** escolha um modelo e veja a melhor combinação de hiperparâmetros.\n- **④ Teste final:** use o teste **uma vez**, e mova o limiar.\n- **⑤ Usar o modelo:** ajuste as medidas de um exame e veja a probabilidade.',
+    lab_observe='- **②:** o baseline tem revocação 0 (nunca prevê maligno). Os candidatos precisam superá-lo com folga. Compare a média **e** o desvio.\n- **④:** desça o limiar e veja os “malignos perdidos” caírem e os “alarmes falsos” subirem. Essa escolha é do problema, não do algoritmo.\n- **⑤:** é só uma **demonstração**. Não serve para diagnóstico de verdade.',
     quiz=[
         Q("Por que começar com um baseline?",
           ["Para poupar tempo de treino", "Para saber qual a nota mínima que um modelo útil precisa superar", "Porque é obrigatório", "Para escolher o limiar"], 1,
-          "Sem referência simples, você não sabe se o modelo complexo agregou algo."),
+          "Sem uma referência simples, você não sabe se o modelo complexo agregou algo."),
         Q("Em que momento o conjunto de teste deve ser usado?",
           ["A cada comparação de modelos", "Uma única vez, no fim", "Antes de dividir os dados", "Nunca"], 1,
           "Só assim a nota final é uma estimativa honesta."),
         Q("Em um exame de triagem de doença grave, qual erro priorizar reduzir?",
-          ["Falsos positivos", "Falsos negativos", "Nenhum", "Ambos igualmente sempre"], 1,
-          "Deixar passar um caso real costuma ser mais grave; por isso, buscar revocação alta (aceitando mais alarmes)."),
+          ["Falsos positivos", "Falsos negativos", "Nenhum", "Os dois igualmente, sempre"], 1,
+          "Deixar passar um caso real costuma ser mais grave. Por isso se busca revocação alta, aceitando mais alarmes falsos."),
         Q("O que o Pipeline garante neste projeto?",
-          ["Que o modelo acerte 100%", "Que escala e modelo sejam ajustados juntos, sem vazamento, em cada fold", "Mais variáveis", "Menos dados"], 1,
+          ["Que o modelo acerte 100%", "Que a padronização e o modelo sejam ajustados juntos, sem vazamento, em cada fold", "Mais colunas", "Menos dados"], 1,
           "Pré-processamento e modelo viram uma unidade só, refeita corretamente a cada rodada de validação."),
     ],
     codigo='''
@@ -189,24 +195,25 @@ from sklearn.dummy import DummyClassifier
 from sklearn.metrics import classification_report, roc_auc_score
 import joblib
 
+# Dados: exames de câncer de mama. Invertemos o alvo para que 1 = maligno (o que queremos achar)
 X, y = load_breast_cancer(return_X_y=True)
-y = 1 - y                                   # 1 = maligno (classe de interesse)
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+y = 1 - y
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)   # o teste fica trancado
 cv = StratifiedKFold(5, shuffle=True, random_state=0)
 
-# baseline e candidato
+# Baseline (modelo "bobo": sempre a classe mais comum) e o modelo candidato (pipeline com padronização)
 print("baseline:", cross_val_score(DummyClassifier(strategy="most_frequent"), X_tr, y_tr, cv=cv, scoring="recall").mean())
 pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=3000))
 
-# afinar só no treino
+# Afina o hiperparâmetro C só com o treino (validação cruzada)
 busca = GridSearchCV(pipe, {"logisticregression__C": [0.01, 0.1, 1, 10, 100]}, cv=cv, scoring="roc_auc").fit(X_tr, y_tr)
 print("melhor:", busca.best_params_, round(busca.best_score_, 3))
 
-# teste: uma vez
+# Teste: usado uma única vez, no fim
 proba = busca.predict_proba(X_te)[:, 1]
 print("AUC teste:", round(roc_auc_score(y_te, proba), 3))
-print(classification_report(y_te, (proba >= 0.4).astype(int)))   # limiar escolhido pelo custo do erro
+print(classification_report(y_te, (proba >= 0.4).astype(int)))   # limiar escolhido pelo custo do erro (menor que 0,5)
 
-joblib.dump(busca.best_estimator_, "modelo.joblib")             # entrega
+joblib.dump(busca.best_estimator_, "modelo.joblib")             # salva o pipeline para entregar
 ''',
 )
