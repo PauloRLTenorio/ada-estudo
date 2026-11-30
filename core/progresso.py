@@ -16,7 +16,8 @@ import hmac
 
 import streamlit as st
 
-COLECAO = "progresso"
+# Esta branch (versão anterior) grava em uma coleção PRÓPRIA, para nunca misturar com o app principal (coleção "progresso").
+COLECAO = "progresso_anterior"
 
 
 # ---------------------------------------------------------------- configuração
