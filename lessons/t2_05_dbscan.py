@@ -9,41 +9,43 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("Grupos são regiões densas",
-         "O **DBSCAN** (*Density-Based Spatial Clustering of Applications with Noise*) enxerga um grupo como uma **região densa de pontos**, "
-         "separada de outras por regiões vazias. Não precisa saber quantos grupos existem e **identifica ruído** (pontos isolados)."),
+         "O **DBSCAN** enxerga um grupo como uma **região densa de pontos** (cheia de pontos juntos), separada das outras por regiões vazias. "
+         "O nome é *Density-Based Spatial Clustering of Applications with Noise* (agrupamento por densidade, com ruído).\n\n"
+         "Duas vantagens sobre o K-means: você **não precisa dizer quantos grupos existem**, e ele **identifica ruído** (pontos isolados que não pertencem a grupo nenhum).",
+         destaque="Onde há muitos pontos juntos, há um grupo. Pontos isolados são ruído."),
     Card("Dois hiperparâmetros",
-         "- **ε (eps)**: o raio da vizinhança de um ponto.\n"
-         "- **MinPts (`min_samples`)**: quantos pontos (contando ele mesmo) precisam existir dentro do raio ε para a região ser considerada densa.\n\n"
-         "Com eles, cada ponto vira de um de três tipos."),
+         "- **ε (eps):** o **raio** da vizinhança de um ponto (até onde olhar ao redor).\n"
+         "- **MinPts** (`min_samples`): quantos pontos, contando o próprio, precisam existir dentro do raio ε para a região ser considerada densa.\n\n"
+         "Com esses dois números, cada ponto vira de um de três tipos."),
     Card("Pontos centrais, de borda e ruído",
-         "- **Ponto central (core)**: tem **pelo menos MinPts** vizinhos dentro de ε. É o miolo do grupo.\n"
-         "- **Ponto de borda**: não tem vizinhos suficientes, mas está **dentro do raio de um ponto central**.\n"
-         "- **Ruído (outlier)**: não é nem central nem de borda.\n\n"
-         "Um grupo é formado por pontos centrais **conectados entre si** (alcançáveis por cadeias de vizinhanças) mais suas bordas.",
-         destaque="Ruído recebe o rótulo −1 no scikit-learn."),
+         "- **Ponto central (core):** tem **pelo menos MinPts** pontos dentro de ε. É o miolo do grupo.\n"
+         "- **Ponto de borda:** não tem vizinhos suficientes, mas está **dentro do raio de um ponto central**. Faz parte do grupo, mas não o sustenta.\n"
+         "- **Ruído (outlier):** não é nem central nem de borda.\n\n"
+         "Um grupo é formado por pontos centrais **ligados entre si** (um alcança o outro por uma cadeia de vizinhanças) mais as suas bordas.",
+         destaque="No scikit-learn, o ruído recebe o rótulo −1."),
     Card("O algoritmo",
          "1. Escolha um ponto ainda não visitado e conte os vizinhos em ε.\n"
-         "2. Se tiver ≥ MinPts, **inicia um grupo** e vai incluindo, em cadeia, os vizinhos dos vizinhos que também sejam centrais.\n"
-         "3. Se não, marca como ruído (que pode virar borda de outro grupo depois).\n"
-         "4. Repete até visitar todos.", tipo="ideia"),
+         "2. Se tiver MinPts ou mais, **começa um grupo**. Em cadeia, vai incluindo os vizinhos, e os vizinhos dos vizinhos que também sejam centrais.\n"
+         "3. Se não, marca como ruído (ele pode virar borda de outro grupo depois).\n"
+         "4. Repete até visitar todos os pontos.", tipo="ideia"),
     Card("Como escolher ε e MinPts",
-         "- **MinPts**: regra prática ≥ **dimensões + 1**; comum usar **2 × dimensões** (ou 4–5 em 2D). Mais ruído nos dados → MinPts maior.\n"
-         "- **ε**: use o **gráfico de k-distância**: para cada ponto, calcule a distância ao k-ésimo vizinho (k = MinPts), ordene em ordem crescente e olhe o "
-         "**“joelho” da curva**. Antes dele estão os pontos densos; depois, o ruído.", tipo="dica"),
+         "- **MinPts:** regra prática, pelo menos o **número de colunas + 1**. Comum usar **2 × colunas** (ou 4 a 5 em duas colunas). Mais ruído nos dados pede MinPts maior.\n"
+         "- **ε:** use o **gráfico de k-distância**. Para cada ponto, calcule a distância até o seu k-ésimo vizinho (k = MinPts), ordene do menor para o maior e procure o **“joelho”** da curva. "
+         "Antes do joelho estão os pontos densos, e depois dele, o ruído.", tipo="dica"),
     Card("Prós e contras",
-         "**Prós**: acha grupos de **qualquer formato**, detecta ruído, não exige K.\n"
-         "**Contras**: um ε único não serve para grupos com **densidades muito diferentes**; é sensível à escolha de ε; sofre em alta dimensão. "
-         "Padronize os dados antes. Variações: **HDBSCAN** e **OPTICS** lidam com densidades variáveis.", tipo="cuidado"),
+         "**Prós:** acha grupos de **qualquer formato**, detecta ruído, não exige K.\n"
+         "**Contras:** um único ε não serve para grupos com **densidades muito diferentes**, é sensível à escolha de ε e sofre com muitas colunas. "
+         "Padronize os dados antes. Variações como **HDBSCAN** e **OPTICS** lidam com densidades variáveis.", tipo="cuidado"),
 ]
 
 
 def lab():
     a, b, c, d = st.columns(4)
-    ds = a.selectbox("Dados", ["Luas", "Círculos", "Blocos"], key="t205d")
-    ruido = b.slider("Ruído", 0.02, 0.35, 0.1, 0.01, key="t205r")
-    eps = c.slider("ε (raio)", 0.05, 1.0, 0.3, 0.01, key="t205e")
-    ms = d.slider("MinPts", 2, 20, 5, key="t205m")
-    out = st.checkbox("Adicionar 25 pontos de ruído espalhados", value=True, key="t205o")
+    ds = a.selectbox("Dados", ["Luas", "Círculos", "Blocos"], key="t205d", help="Luas: duas meias-luas. Círculos: um anel em volta de um monte. Blocos: dois montes.")
+    ruido = b.slider("Ruído", 0.02, 0.35, 0.1, 0.01, key="t205r", help="O quanto os pontos se espalham.")
+    eps = c.slider("ε (raio)", 0.05, 1.0, 0.3, 0.01, key="t205e", help="Até onde cada ponto olha ao redor.")
+    ms = d.slider("MinPts", 2, 20, 5, key="t205m", help="Quantos pontos juntos formam uma região densa.")
+    out = st.checkbox("Adicionar 25 pontos de ruído espalhados", value=True, key="t205o", help="Acrescenta pontos soltos ao acaso.")
     X, _ = ml.dados2d(ds, 320, ruido)
     if out:
         r = np.random.default_rng(0)
@@ -82,13 +84,15 @@ LESSON = Lesson(
     titulo="DBSCAN: agrupar por densidade",
     ideia="Grupos de qualquer formato, e o que fica de fora é ruído — sem precisar dizer quantos grupos existem.",
     duracao="16 min", cards=CARDS, lab=lab, lab_titulo="Laboratório",
+    lab_objetivo='Os dados são simulados. O DBSCAN procura as regiões densas.\n\n- **Dados:** *Luas* (duas meias-luas), *Círculos* (um anel em volta de um monte) ou *Blocos* (dois montes). *Ruído* é o quanto os pontos se espalham.\n- **ε (raio):** até onde cada ponto olha ao redor. **MinPts:** quantos pontos juntos formam uma região densa.\n- A caixa de baixo acrescenta 25 pontos espalhados ao acaso, que o DBSCAN deve tratar como ruído.',
+    lab_observe='- **Gráfico da esquerda:** cada cor é um grupo. Os **X pretos** são ruído. Os pontos grandes são centrais, e os pequenos são de borda.\n- **Gráfico da direita:** a distância ao k-ésimo vizinho de cada ponto, em ordem. A linha laranja é o ε. O melhor ε fica perto do “joelho” da curva.\n- ε alto demais: tudo vira **um só grupo**. ε baixo demais: a maioria dos pontos vira **ruído**. Nas *Luas* e nos *Círculos*, o DBSCAN acerta a forma onde o K-means falhou.',
     quiz=[
         Q("Um ponto de borda no DBSCAN é aquele que…",
-          ["Tem ≥ MinPts vizinhos em ε", "Está no raio de um ponto central, mas não tem vizinhos suficientes", "Não tem nenhum vizinho", "É o centro do grupo"], 1, "Ele pertence ao grupo, mas não o sustenta."),
-        Q("Se ε é muito grande, o que tende a ocorrer?", ["Muito ruído", "Tudo vira um grande grupo", "Mais grupos", "Nada"], 1, "Os raios se sobrepõem a ponto de conectar todas as regiões."),
-        Q("Para que serve o gráfico de k-distância?", ["Escolher K do K-means", "Sugerir ε (o ‘joelho’)", "Medir acurácia", "Reduzir dimensão"], 1, "O joelho separa pontos densos do ruído."),
-        Q("Uma vantagem do DBSCAN sobre o K-means é…", ["Ser mais rápido sempre", "Achar formas arbitrárias e identificar ruído sem precisar de K", "Funcionar com densidades muito diferentes", "Ser supervisionado"], 1,
-          "Mas ε único ainda falha com densidades muito diferentes."),
+          ["Tem pelo menos MinPts vizinhos em ε", "Está no raio de um ponto central, mas não tem vizinhos suficientes", "Não tem nenhum vizinho", "É o centro do grupo"], 1, "Ele pertence ao grupo, mas não o sustenta."),
+        Q("Se o ε é muito grande, o que tende a ocorrer?", ["Muito ruído", "Tudo vira um grande grupo", "Mais grupos", "Nada"], 1, "Os raios se sobrepõem a ponto de conectar todas as regiões."),
+        Q("Para que serve o gráfico de k-distância?", ["Escolher o K do K-means", "Sugerir o ε (o “joelho”)", "Medir a acurácia", "Reduzir dimensão"], 1, "O joelho separa os pontos densos do ruído."),
+        Q("Uma vantagem do DBSCAN sobre o K-means é…", ["Ser sempre mais rápido", "Achar formas quaisquer e identificar ruído sem precisar do K", "Funcionar com densidades muito diferentes", "Ser supervisionado"], 1,
+          "Mas um ε único ainda falha quando as densidades são muito diferentes."),
     ],
     codigo='''
 import numpy as np
@@ -97,16 +101,17 @@ from sklearn.datasets import make_moons
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
+# Dados de exemplo: duas meias-luas, padronizadas
 X, _ = make_moons(400, noise=0.08, random_state=0)
 X = StandardScaler().fit_transform(X)
 
-# 1) sugerir eps pelo gráfico de k-distância (k = min_samples)
+# 1) Sugerir o eps pelo gráfico de k-distância (k = min_samples)
 min_samples = 5
 d, _ = NearestNeighbors(n_neighbors=min_samples).fit(X).kneighbors(X)
-kdist = np.sort(d[:, -1])       # plote e procure o "joelho"
+kdist = np.sort(d[:, -1])       # desenhe esta lista e procure o "joelho"
 
-# 2) rodar o DBSCAN
+# 2) Rodar o DBSCAN com o eps escolhido
 m = DBSCAN(eps=0.25, min_samples=min_samples).fit(X)
-print("grupos:", len(set(m.labels_)) - (1 if -1 in m.labels_ else 0), "ruído:", (m.labels_ == -1).sum())
+print("grupos:", len(set(m.labels_)) - (1 if -1 in m.labels_ else 0), "ruído:", (m.labels_ == -1).sum())   # -1 = ruído
 ''',
 )

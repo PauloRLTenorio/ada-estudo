@@ -10,38 +10,40 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("Qual é a melhor reta?",
-         "Entre duas classes separáveis, existem **infinitas retas** que as dividem. Qual escolher? "
-         "O **SVM** (Support Vector Machine, ou máquina de vetores de suporte) responde: a que deixa **a maior folga** entre ela e os pontos mais próximos de cada classe. "
-         "Essa folga é a **margem** — e margem grande tende a generalizar melhor."),
+         "Imagine duas classes de pontos bem separadas. Existem **infinitas retas** que as dividem. Qual escolher?\n\n"
+         "O **SVM** (*Support Vector Machine*, ou máquina de vetores de suporte) responde: a que deixa **a maior folga** entre ela e os pontos mais próximos de cada classe. "
+         "Essa folga é a **margem**, e uma margem grande tende a generalizar melhor.",
+         destaque="SVM escolhe a reta com a maior folga dos dois lados."),
     Card("Margem e vetores de suporte",
-         "A fronteira é um **hiperplano** $w\\cdot x+b=0$ e a margem tem largura $\\frac{2}{\\lVert w\\rVert}$. "
-         "Maximizar a margem equivale a **minimizar $\\lVert w\\rVert$**, respeitando que cada ponto fique do lado certo.\n\n"
-         "Só os pontos **encostados na margem** decidem a solução: são os **vetores de suporte**. "
-         "Remover qualquer outro ponto não muda nada — por isso o SVM é compacto e robusto.", tipo="formula",
+         "Em duas colunas, a fronteira é uma **reta**. Em três, um **plano**. Em muitas, chama-se **hiperplano** (a mesma ideia, em mais dimensões). "
+         "Matematicamente, ele é $w\\cdot x+b=0$, e a margem tem largura $\\frac{2}{\\lVert w\\rVert}$. "
+         "Maximizar a margem é o mesmo que **minimizar $\\lVert w\\rVert$**, com cada ponto do lado certo.\n\n"
+         "O mais curioso: só os pontos **encostados na margem** decidem a solução. Eles são os **vetores de suporte**. "
+         "Se você remover qualquer outro ponto, a fronteira não muda.", tipo="formula",
          destaque="Poucos pontos (os vetores de suporte) definem toda a fronteira."),
     Card("Margem suave e o parâmetro C",
-         "Dados reais se sobrepõem; exigir separação perfeita (margem rígida) é frágil. A **margem suave** tolera alguns pontos dentro da margem ou do lado errado, pagando uma **penalidade**.\n\n"
+         "Dados reais se misturam, e exigir uma separação perfeita (margem rígida) é frágil. A **margem suave** tolera alguns pontos dentro da margem ou do lado errado, pagando uma **penalidade**.\n\n"
          "O hiperparâmetro **C** regula essa troca:\n\n"
-         "- **C alto**: penaliza muito os erros → margem estreita, ajusta bem o treino (risco de **overfitting**).\n"
-         "- **C baixo**: tolera erros → margem larga, fronteira mais simples (risco de **underfitting**).", tipo="dica"),
+         "- **C alto:** penaliza muito os erros. A margem fica estreita e o modelo ajusta bem o treino (risco de **overfitting**).\n"
+         "- **C baixo:** tolera erros. A margem fica larga e a fronteira mais simples (risco de **underfitting**).", tipo="dica"),
     Card("Quando a reta não basta",
-         "Imagine pontos numa única dimensão: a classe A no centro e a B nas duas pontas. **Nenhum ponto de corte** separa as classes. "
-         "Mas se criarmos uma segunda coordenada $x^2$, os pontos passam a formar uma parábola e **uma reta** os separa. "
-         "A ideia: **levar os dados a um espaço de mais dimensões** onde o problema fica linear.", tipo="ideia"),
+         "Imagine pontos em **uma única linha**: a classe A fica no meio e a classe B nas duas pontas. **Nenhum ponto de corte** separa as classes.\n\n"
+         "Mas se criamos uma segunda coordenada, $x^2$ (o quadrado de cada valor), os pontos passam a formar uma parábola e **uma reta** os separa. "
+         "A ideia geral: **levar os dados a um espaço com mais dimensões**, onde o problema vira linear.", tipo="ideia"),
     Card("O truque do kernel",
-         "Calcular as novas coordenadas pode ficar caríssimo (ou infinito). O **truque do kernel** contorna isso: o SVM só precisa do **produto interno** entre pares de pontos, "
-         "e o kernel calcula esse produto **como se** os pontos estivessem no espaço grande — sem nunca construí-lo.\n\n"
-         "Kernels comuns: **linear**, **polinomial** e **RBF (gaussiano)**. O RBF é o padrão e funciona bem na maioria dos casos.", tipo="formula"),
+         "Calcular as novas coordenadas pode custar caro (ou ser impossível). O **truque do kernel** contorna isso: o SVM só precisa saber o quanto os pares de pontos são “parecidos” "
+         "(o *produto interno*), e o **kernel** calcula isso **como se** os pontos estivessem no espaço grande, sem nunca construí-lo.\n\n"
+         "Kernels comuns: **linear** (reta), **polinomial** e **RBF** (gaussiano). O RBF é o padrão e funciona bem na maioria dos casos.", tipo="formula"),
     Card("gamma: o alcance do RBF",
-         "No kernel RBF, **gamma** define o quão longe a influência de um ponto se estende:\n\n"
-         "- **gamma alto**: influência curta → fronteira recortada, colada nos pontos (overfitting).\n"
-         "- **gamma baixo**: influência longa → fronteira suave (underfitting, parecida com um linear).\n\n"
-         "C e gamma andam juntos: ajuste os dois com busca em grade (escala logarítmica) e validação cruzada.", tipo="dica"),
-    Card("Na prática, e SVR",
-         "- **Padronize** as variáveis: o SVM usa distâncias, e a escala domina o resultado.\n"
-         "- Treina bem com poucos/médios dados; fica lento com centenas de milhares de linhas.\n"
-         "- Para várias classes, combina classificadores binários (um-contra-um).\n"
-         "- **SVR** faz regressão: ajusta uma função com um **tubo de largura ε** em volta; erros **dentro do tubo não são punidos**, e só os pontos fora dele viram vetores de suporte.",
+         "No kernel RBF, o **gamma** define o quão longe vai a influência de cada ponto:\n\n"
+         "- **gamma alto:** influência curta. A fronteira fica recortada, colada nos pontos (overfitting).\n"
+         "- **gamma baixo:** influência longa. A fronteira fica suave (underfitting, parecida com uma reta).\n\n"
+         "C e gamma andam juntos. Ajuste os dois com uma busca em grade (valores em potências de 10) e validação cruzada (parada 13 da Trilha 1).", tipo="dica"),
+    Card("Na prática, e o SVR",
+         "- **Padronize** as colunas: o SVM usa distâncias, e a escala domina o resultado.\n"
+         "- Treina bem com dados pequenos ou médios. Fica lento com centenas de milhares de linhas.\n"
+         "- Para mais de duas classes, combina vários classificadores de duas classes.\n"
+         "- O **SVR** faz **regressão**: ajusta uma curva com um **tubo de largura ε** (epsilon) em volta. Erros **dentro do tubo não são punidos**, e só os pontos fora dele viram vetores de suporte.",
          tipo="ideia"),
 ]
 
@@ -51,9 +53,9 @@ def lab():
     with t1:
         a, b, c, d = st.columns(4)
         ds = a.selectbox("Dados", ["Blocos", "Luas", "Círculos", "Linear", "XOR"], index=1, key="t201d")
-        ker = b.selectbox("Kernel", ["rbf", "linear", "poly"], key="t201k")
-        C = c.select_slider("C", [0.01, 0.1, 1, 10, 100, 1000], value=1, key="t201c")
-        g = d.select_slider("gamma", [0.01, 0.1, 0.5, 1, 5, 20, 100], value=1, key="t201g", disabled=ker == "linear")
+        ker = b.selectbox("Kernel", ["rbf", "linear", "poly"], key="t201k", help="linear: reta. rbf: curva suave e flexível. poly: curva polinomial.")
+        C = c.select_slider("C", [0.01, 0.1, 1, 10, 100, 1000], value=1, key="t201c", help="Alto: pune muito os erros (margem estreita). Baixo: tolera erros (margem larga).")
+        g = d.select_slider("gamma", [0.01, 0.1, 0.5, 1, 5, 20, 100], value=1, key="t201g", disabled=ker == "linear", help="Alcance de cada ponto. Alto: fronteira recortada. Baixo: suave.")
         X, y = ml.dados2d(ds, 260, .35)
         Xt, Xe, yt, ye = train_test_split(X, y, test_size=.3, stratify=y, random_state=0)
         m = SVC(C=C, kernel=ker, gamma=g if ker != "linear" else "scale").fit(Xt, yt)
@@ -75,7 +77,7 @@ def lab():
         rng = np.random.default_rng(1)
         x = np.r_[rng.uniform(-1, 1, 40), rng.uniform(-3, -1.6, 20), rng.uniform(1.6, 3, 20)]
         y = (np.abs(x) > 1.4).astype(int)
-        mostrar = st.toggle("Levar para 2D com a nova coordenada x²", key="t201tog")
+        mostrar = st.toggle("Levar para 2D com a nova coordenada x²", key="t201tog", help="Ligado: cada ponto ganha uma segunda coordenada, o quadrado do seu valor.")
         f, ax = ml.fig(7, 3.4)
         if not mostrar:
             ax.scatter(x, np.zeros_like(x), c=[ml.CLASSES[i] for i in y], s=60, edgecolor="white"); ax.set_yticks([]); ax.set_xlabel("x")
@@ -88,7 +90,7 @@ def lab():
         st.caption("É exatamente o que o kernel faz — só que de forma implícita e para transformações muito mais ricas.")
     with t3:
         a, b, c = st.columns(3)
-        eps = a.slider("ε (largura do tubo)", 0.0, 0.8, 0.2, 0.05, key="t201e")
+        eps = a.slider("ε (largura do tubo)", 0.0, 0.8, 0.2, 0.05, key="t201e", help="Erros dentro deste tubo não são punidos.")
         Cr = b.select_slider("C", [0.1, 1, 10, 100], value=10, key="t201cr")
         gr = c.select_slider("gamma", [0.1, 0.5, 1, 5, 20], value=1, key="t201gr")
         r = np.random.default_rng(3)
@@ -108,17 +110,19 @@ LESSON = Lesson(
     titulo="SVM: máquinas de vetores de suporte",
     ideia="Escolher a fronteira com a maior folga — e, com kernels, dobrar o espaço para curvá-la.",
     duracao="20 min", cards=CARDS, lab=lab, lab_titulo="Laboratório",
+    lab_objetivo='Três abas.\n\n- **Aba 1:** *Dados* é o formato dos pontos: *Blocos* (dois montes), *Luas* (duas meias-luas), *Círculos* (uma classe dentro de um anel), *Linear* (separáveis por reta) e *XOR* (as classes se alternam nos quatro cantos). *Kernel* define o “tipo” de fronteira (*linear*: reta; *rbf*: curva suave; *poly*: curva polinomial). *C* é a tolerância a erros e *gamma* o alcance de cada ponto (no RBF).\n- **Aba 2:** mostra o truque do kernel em uma linha: ligue o botão para levar os pontos de 1D para 2D.\n- **Aba 3 (SVR):** regressão com SVM. *ε* é a largura do tubo; *C* e *gamma* como na aba 1.',
+    lab_observe='- **Aba 1:** a linha cheia é a fronteira; as tracejadas são a margem; os círculos são os **vetores de suporte**. Com *C* pequeno, a margem é larga e há muitos vetores de suporte. Com *gamma* grande, a fronteira desenha “ilhas” em torno dos pontos (overfitting).\n- **Aba 2:** em 1D nenhum ponto de corte separa as classes. Em 2D (com x²), uma reta separa tudo.\n- **Aba 3:** os pontos circulados são os vetores de suporte, os que ficam **fora** do tubo. Aumente ε e eles diminuem.',
     quiz=[
         Q("O que são vetores de suporte?", ["Todos os pontos de treino", "Os pontos encostados na margem (ou dentro/além dela) que definem a fronteira",
-                                            "Os outliers removidos", "Os centros dos clusters"], 1, "Só eles influenciam a posição do hiperplano."),
+                                            "Os outliers removidos", "Os centros dos grupos"], 1, "Só eles influenciam a posição da fronteira."),
         Q("Aumentar muito o C tende a…", ["Alargar a margem e simplificar", "Estreitar a margem e ajustar o treino (risco de overfitting)", "Não ter efeito", "Remover o kernel"], 1,
           "C alto pune os erros fortemente."),
         Q("Qual é o efeito de um gamma muito alto no kernel RBF?",
-          ["Fronteira suave, quase linear", "Fronteira muito recortada em torno dos pontos (overfitting)", "Margem infinita", "Nenhum"], 1, "A influência de cada ponto fica curtíssima."),
-        Q("O ‘truque do kernel’ consiste em…",
-          ["Remover variáveis", "Calcular produtos internos como se os dados estivessem em um espaço maior, sem construí-lo", "Reduzir a dimensão", "Padronizar os dados"], 1,
-          "Assim se obtêm fronteiras não lineares com custo viável."),
-        Q("No SVR, pontos dentro do tubo ε…", ["Têm o maior peso", "Não são punidos e não são vetores de suporte", "São removidos do dataset", "Viram outliers"], 1,
+          ["Fronteira suave, quase uma reta", "Fronteira muito recortada em torno dos pontos (overfitting)", "Margem infinita", "Nenhum"], 1, "A influência de cada ponto fica curtíssima."),
+        Q("O “truque do kernel” consiste em…",
+          ["Remover colunas", "Calcular a semelhança entre pontos como se estivessem em um espaço maior, sem construí-lo", "Reduzir a dimensão", "Padronizar os dados"], 1,
+          "Assim se obtêm fronteiras curvas com um custo viável."),
+        Q("No SVR, os pontos dentro do tubo ε…", ["Têm o maior peso", "Não são punidos e não são vetores de suporte", "São removidos do conjunto de dados", "Viram outliers"], 1,
           "O tubo ignora erros pequenos."),
     ],
     codigo='''
@@ -128,14 +132,17 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
+# Dados de exemplo: duas meias-luas (impossíveis de separar com uma reta)
 X, y = make_moons(300, noise=0.3, random_state=0)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)
 
+# Pipeline: padroniza e depois o SVM com kernel RBF
 pipe = make_pipeline(StandardScaler(), SVC())
+# Testa várias combinações de C e gamma (em potências de 10) com validação cruzada
 grade = {"svc__kernel": ["rbf"], "svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.01, 0.1, 1, 10]}
 busca = GridSearchCV(pipe, grade, cv=5).fit(X_tr, y_tr)
 
 print("melhores:", busca.best_params_, "CV:", round(busca.best_score_, 3), "teste:", round(busca.score(X_te, y_te), 3))
-print("vetores de suporte:", busca.best_estimator_[-1].n_support_)
+print("vetores de suporte por classe:", busca.best_estimator_[-1].n_support_)
 ''',
 )

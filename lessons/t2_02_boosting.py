@@ -9,32 +9,36 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("Aprender com os próprios erros",
-         "No bagging (Random Forest) as árvores são treinadas **em paralelo e independentes**. No **boosting** elas são treinadas **em sequência**, "
-         "e cada nova árvore tenta **corrigir os erros do conjunto até ali**. A ideia: combinar muitos modelos **fracos** (pouco melhores que o acaso, como árvores rasas) "
-         "em um modelo **forte**.", destaque="Bagging reduz variância; boosting reduz viés."),
+         "Na floresta (bagging), as árvores são treinadas **em paralelo e independentes**. No **boosting**, elas são treinadas **em sequência**, "
+         "e cada árvore nova tenta **corrigir os erros do conjunto até ali**.\n\n"
+         "A ideia é combinar muitos modelos **fracos** (só um pouco melhores que o acaso, como árvores bem rasas) em um modelo **forte**.",
+         destaque="Bagging reduz variância. Boosting reduz viés."),
     Card("AdaBoost",
-         "*Adaptive Boosting*. A cada rodada:\n\n"
-         "1. Treina um modelo fraco (comumente um *toco*: árvore de profundidade 1) nos dados **ponderados**.\n"
-         "2. Mede seu erro ponderado $\\varepsilon_t$ e calcula o **peso do modelo** $\\alpha_t=\\tfrac12\\ln\\frac{1-\\varepsilon_t}{\\varepsilon_t}$ (quanto menos erra, mais manda).\n"
+         "O nome vem de *Adaptive Boosting*. A cada rodada:\n\n"
+         "1. Treina um modelo fraco, comumente um **toco** (uma árvore de profundidade 1: uma única pergunta) em dados **ponderados**. "
+         "*Peso* é a importância de cada exemplo para o modelo.\n"
+         "2. Mede o erro ponderado $\\varepsilon_t$ e calcula o **peso do modelo**: $\\alpha_t=\\tfrac12\\ln\\frac{1-\\varepsilon_t}{\\varepsilon_t}$ (quanto menos erra, mais manda).\n"
          "3. **Aumenta o peso dos exemplos errados** e diminui o dos acertados, para a próxima rodada focar nos difíceis.\n\n"
          "A previsão final é um **voto ponderado** pelos $\\alpha_t$.", tipo="formula"),
     Card("Gradient Boosting",
-         "Generaliza a ideia usando **gradiente descendente no espaço das funções**: cada árvore nova é treinada para prever o **resíduo** "
-         "(o gradiente da função de custo) do modelo atual, e é somada com um pequeno passo:\n\n"
+         "Generaliza a ideia: cada árvore nova é treinada para prever o **resíduo** (o erro, como na parada 3 da Trilha 1) do modelo atual, e é somada com um pequeno passo:\n\n"
          "$$F_{m}(x)=F_{m-1}(x)+\\eta\\cdot h_m(x)$$\n\n"
-         "em que $\\eta$ é a **taxa de aprendizado** (*learning rate*). Na regressão com erro quadrático, o resíduo é simplesmente $y-F_{m-1}(x)$.", tipo="formula"),
+         "Aqui $\\eta$ é a **taxa de aprendizado** (*learning rate*) e $h_m$ é a árvore nova. Na regressão com erro quadrático, o resíduo é simplesmente $y-F_{m-1}(x)$. "
+         "É como o gradiente descendente que você já viu, mas dando passos **no espaço das funções**.", tipo="formula"),
     Card("XGBoost, LightGBM, CatBoost",
-         "São implementações modernas e otimizadas do gradient boosting. O **XGBoost** acrescenta **regularização** (L1/L2 nas folhas, poda), "
-         "paralelismo, tratamento de valores ausentes e *early stopping*. LightGBM e CatBoost trazem ganhos de velocidade e tratamento de categorias. "
-         "Dominam competições com **dados tabulares**.", tipo="ideia"),
+         "São versões modernas e otimizadas do gradient boosting. O **XGBoost** acrescenta **regularização**, rapidez (paralelismo), tratamento de valores ausentes e *early stopping* "
+         "(parar quando o erro de validação deixa de melhorar). LightGBM e CatBoost trazem ganhos de velocidade e de tratamento de categorias. "
+         "Dominam competições com **dados em tabelas**.", tipo="ideia"),
     Card("Os botões que importam",
-         "- `n_estimators`: quantas árvores. \n- `learning_rate`: o quanto cada árvore contribui. **Taxa menor exige mais árvores** — e costuma generalizar melhor.\n"
-         "- `max_depth`: profundidade (árvores **rasas**, 2–6, são o normal).\n- `subsample`: fração de linhas por árvore (estocástico, reduz overfitting).\n"
-         "- **Early stopping**: pare quando o erro de validação deixa de melhorar.",
+         "- `n_estimators`: quantas árvores.\n"
+         "- `learning_rate`: o quanto cada árvore contribui. **Taxa menor exige mais árvores**, e costuma generalizar melhor.\n"
+         "- `max_depth`: profundidade (árvores **rasas**, de 2 a 6, são o normal).\n"
+         "- `subsample`: fração de linhas usada por árvore (reduz o overfitting).\n"
+         "- **Early stopping:** pare quando o erro de validação deixa de melhorar.",
          tipo="dica"),
     Card("Cuidados",
-         "Boosting é sensível a **ruído e outliers** (insiste em corrigir exemplos que são erros de dado) e **pode sobreajustar** se tiver árvores demais ou taxa alta. "
-         "Sempre acompanhe a curva de validação. Em contrapartida, tende a ser mais preciso que a Random Forest quando bem ajustado.",
+         "O boosting é sensível a **ruído e outliers** (ele insiste em corrigir exemplos que são só erro de dado) e **pode sobreajustar** com árvores demais ou taxa alta. "
+         "Acompanhe sempre a curva de validação. Em compensação, tende a ser mais preciso que a Random Forest quando bem ajustado.",
          tipo="cuidado"),
 ]
 
@@ -70,7 +74,7 @@ def lab():
     with t1:
         a, b = st.columns(2)
         ds = a.selectbox("Dados", ["Luas", "Círculos", "XOR", "Blocos"], key="t202d")
-        T = b.slider("Rodadas (tocos)", 1, 60, 5, key="t202t")
+        T = b.slider("Rodadas (tocos)", 1, 60, 5, key="t202t", help="Quantos tocos (árvores de uma pergunta) são somados.")
         X, y = ml.dados2d(ds, 240, .3)
         modelos, pesos = adaboost_manual(X, y, 60)
         w = pesos[T - 1] if T >= 1 else pesos[0]
@@ -87,9 +91,9 @@ def lab():
                    "a soma ponderada desenha fronteiras complexas.")
     with t2:
         a, b, c = st.columns(3)
-        n = a.slider("Nº de árvores", 1, 200, 20, key="t202n")
-        lr = b.select_slider("learning_rate", [0.01, 0.05, 0.1, 0.3, 1.0], value=0.3, key="t202lr")
-        prof = c.slider("max_depth", 1, 5, 2, key="t202p")
+        n = a.slider("Nº de árvores", 1, 200, 20, key="t202n", help="Quantas árvores formam o conjunto.")
+        lr = b.select_slider("learning_rate", [0.01, 0.05, 0.1, 0.3, 1.0], value=0.3, key="t202lr", help="O quanto cada árvore nova contribui. Menor = mais devagar e mais estável.")
+        prof = c.slider("max_depth", 1, 5, 2, key="t202p", help="Profundidade de cada árvore. Rasas (2 a 4) são o normal no boosting.")
         r = np.random.default_rng(6)
         x = np.sort(r.uniform(0, 6, 140)); y = np.sin(x) + .3 * np.cos(3 * x) + r.normal(0, .2, 140)
         m = GradientBoostingRegressor(n_estimators=n, learning_rate=lr, max_depth=prof, random_state=0).fit(x[:, None], y)
@@ -125,14 +129,16 @@ LESSON = Lesson(
     titulo="Boosting: AdaBoost, Gradient Boosting e XGBoost",
     ideia="Modelos simples treinados em fila, cada um corrigindo o erro do anterior.",
     duracao="20 min", cards=CARDS, lab=lab, lab_titulo="Laboratório",
+    lab_objetivo='Três abas para ver o boosting funcionando.\n\n- **Aba 1 (AdaBoost):** *Dados* escolhe o formato dos pontos (Luas, Círculos, XOR, Blocos). *Rodadas* é quantos tocos são somados.\n- **Aba 2 (Gradient Boosting):** regressão com uma curva ondulada. *Nº de árvores*, *learning_rate* e *max_depth* controlam o modelo.\n- **Aba 3:** compara taxas de aprendizado diferentes ao longo das árvores (erro no teste).',
+    lab_observe='- **Aba 1:** um toco só sabe cortar com uma reta. A cada rodada, os pontos que ele errou **crescem** (peso maior), e o próximo toco os prioriza. A soma ponderada desenha fronteiras complexas.\n- **Aba 2:** com 1 árvore o modelo é grosseiro e os resíduos têm estrutura. Cada árvore nova “come” parte do resíduo. Taxa alta e muitas árvores deixam o resíduo só ruído, e podem até decorá-lo.\n- **Aba 3:** taxa grande chega ao melhor erro cedo e depois o erro **volta a subir**. Taxa pequena avança devagar e fica estável por mais tempo.',
     quiz=[
         Q("Qual a principal diferença entre bagging e boosting?",
-          ["Bagging usa redes neurais", "Bagging treina modelos independentes em paralelo; boosting os treina em sequência corrigindo erros", "Boosting não usa árvores", "Não há diferença"], 1,
-          "A dependência sequencial é a marca do boosting."),
+          ["Bagging usa redes neurais", "Bagging treina modelos independentes em paralelo; boosting os treina em sequência, corrigindo erros", "Boosting não usa árvores", "Não há diferença"], 1,
+          "A dependência em sequência é a marca do boosting."),
         Q("No AdaBoost, o que acontece com o peso de um exemplo classificado errado?", ["Diminui", "Aumenta", "Fica igual", "É removido"], 1, "Assim a próxima rodada foca nos casos difíceis."),
-        Q("No Gradient Boosting com erro quadrático, cada nova árvore tenta prever…", ["A classe", "O resíduo do modelo atual", "A média global", "As variáveis"], 1, "Resíduo = y − previsão atual."),
+        Q("No Gradient Boosting com erro quadrático, cada nova árvore tenta prever…", ["A classe", "O resíduo do modelo atual", "A média global", "As colunas"], 1, "Resíduo = valor real menos previsão atual."),
         Q("Diminuir o learning_rate normalmente exige…", ["Menos árvores", "Mais árvores", "Nenhuma mudança", "Remover o max_depth"], 1, "Passos menores precisam de mais passos para chegar ao mesmo ponto."),
-        Q("Um risco típico do boosting é…", ["Ser sempre pior que uma árvore", "Sobreajustar ruído/outliers se mal controlado", "Não aceitar dados tabulares", "Exigir imagens"], 1,
+        Q("Um risco típico do boosting é…", ["Ser sempre pior que uma árvore", "Sobreajustar ruído e outliers se mal controlado", "Não aceitar dados em tabela", "Exigir imagens"], 1,
           "Acompanhe a validação e use early stopping."),
     ],
     codigo='''
@@ -141,14 +147,16 @@ from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
 from sklearn.model_selection import cross_val_score
 from sklearn.tree import DecisionTreeClassifier
 
+# Dados de exemplo: duas meias-luas com ruído
 X, y = make_moons(600, noise=0.35, random_state=0)
 
+# AdaBoost com "tocos" (árvores de profundidade 1) e Gradient Boosting com árvores rasas
 adaboost = AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), n_estimators=100, learning_rate=0.5, random_state=0)
 gb = GradientBoostingClassifier(n_estimators=300, learning_rate=0.05, max_depth=3, subsample=0.8, random_state=0)
 for nome, m in [("AdaBoost", adaboost), ("GradientBoosting", gb)]:
     print(nome, cross_val_score(m, X, y, cv=5).mean().round(3))
 
-# XGBoost (pip install xgboost): mesma ideia, com regularização e muito mais rápido
+# XGBoost (instale com: pip install xgboost): mesma ideia, com regularização e muito mais rápido
 # from xgboost import XGBClassifier
 # XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=3, subsample=0.8, eval_metric="logloss")
 ''',

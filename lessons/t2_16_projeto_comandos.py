@@ -17,34 +17,38 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("O desafio",
-         "Construir um **reconhecedor de comandos sonoros**: dado um clipe de ~1 segundo, dizer **qual comando** foi emitido. É a versão em miniatura do que fazem assistentes de voz "
-         "para detectar palavras-chave (*keyword spotting*) — e é, em essência, o **projeto final** desta trilha.\n\n"
+         "Construir um **reconhecedor de comandos sonoros**: dado um clipe de ~1 segundo, dizer **qual comando** foi emitido. É a versão em miniatura do que fazem os assistentes de voz "
+         "para detectar palavras-chave (*keyword spotting*), e é, no fundo, o **projeto final** desta trilha.\n\n"
          "Num projeto clássico (como o conjunto público *Mini Speech Commands*, do Google) são 8 palavras faladas em inglês. Aqui, para o app rodar leve e **sem baixar nada**, os comandos são **sons sintéticos** gerados na hora: "
-         "um chiado que sobe, um que desce, dois toques, um tom longo, uma sirene e um ruído filtrado. O pipeline é o mesmo."),
+         "um chiado que sobe, um que desce, dois toques, um tom longo, uma sirene e um ruído filtrado. O pipeline é o mesmo.",
+         destaque="Um projeto completo de áudio, do sinal ao modelo."),
     Card("O pipeline",
-         "1. **Gerar/coletar** os clipes (aqui, com variações aleatórias de ‘voz’, velocidade e ruído, como falantes diferentes).\n"
-         "2. **Pré-processar**: duração fixa, normalização.\n"
-         "3. **Extrair características**: MFCC (média e desvio ao longo do tempo) + estatísticas do espectro (centroide e sua inclinação, fração ativa, variação de energia).\n"
-         "4. **Treinar e comparar** modelos clássicos.\n5. **Avaliar** no teste e **analisar os erros**.\n6. **Testar a robustez** (ruído!).",
+         "1. **Gerar ou coletar** os clipes (aqui, com variações aleatórias de “voz”, velocidade e ruído, como se fossem falantes diferentes).\n"
+         "2. **Pré-processar:** duração fixa e normalização.\n"
+         "3. **Extrair características:** MFCC (média e desvio ao longo do tempo) mais estatísticas do espectro (o centroide e sua inclinação, a fração ativa, a variação de energia).\n"
+         "4. **Treinar e comparar** modelos clássicos.\n"
+         "5. **Avaliar** no teste e **analisar os erros**.\n"
+         "6. **Testar a robustez** (com ruído!).",
          tipo="dica"),
     Card("Características que fazem sentido",
-         "Um bom engenheiro escolhe features pensando no problema: *“sobe” e “desce” diferem pela **direção** do tom* — logo vale incluir a **inclinação** do centroide espectral. "
-         "*“Dois toques” e “longo”* diferem pela **fração do tempo com som**. Os MFCCs captam o formato geral do espectro. "
-         "Se o modelo confunde duas classes, quase sempre falta uma feature que as distinga.",
-         destaque="Erros do modelo apontam features que faltam."),
+         "Um bom engenheiro escolhe as características pensando no problema. O **centroide espectral** é o “centro de massa” do espectro: indica se o som é mais agudo ou mais grave. "
+         "“Sobe” e “desce” diferem pela **direção** do tom, então vale incluir a **inclinação** do centroide ao longo do tempo. "
+         "“Dois toques” e “tom longo” diferem pela **fração do tempo com som**. Os MFCCs captam o formato geral do espectro.\n\n"
+         "Se o modelo confunde duas classes, quase sempre falta uma característica que as distinga.",
+         destaque="Os erros do modelo apontam as características que faltam."),
     Card("Treinar com poucos dados",
          "Com algumas dezenas de clipes por classe e um vetor de ~30 números, **modelos clássicos** (Random Forest, SVM, Gradient Boosting) treinam em segundos e funcionam bem. "
-         "Uma rede neural (MLP) também serve; uma **CNN sobre o espectrograma** seria o próximo degrau com mais dados.", tipo="ideia"),
-    Card("A pegadinha: ruído",
-         "Modelos treinados só com áudio **limpo** costumam desmoronar quando aparece ruído de fundo — é uma das limitações mais conhecidas desse tipo de solução. "
-         "A defesa mais simples é **data augmentation**: treinar com cópias dos clipes com **ruído em vários níveis**. Você vai medir essa diferença no passo ④.",
+         "Uma rede neural (MLP) também serve. Uma **CNN sobre o espectrograma** seria o próximo degrau, com mais dados.", tipo="ideia"),
+    Card("A pegadinha: o ruído",
+         "Modelos treinados só com áudio **limpo** costumam desmoronar quando aparece ruído de fundo. É uma das limitações mais conhecidas desse tipo de solução. "
+         "A defesa mais simples é o **data augmentation**: treinar também com cópias dos clipes com **ruído em vários níveis**. Você vai medir essa diferença no passo ④.",
          tipo="cuidado"),
     Card("Limites desta solução",
-         "- **Vocabulário fechado**: só reconhece os comandos que viu; um som novo será forçado a virar um deles.\n"
-         "- **Features manuais** descartam detalhes temporais; CNNs/RNNs/Transformers aprendem isso sozinhos.\n"
-         "- **Dados sintéticos** são mais simples que fala real (sotaques, ruídos reais, reverberação).\n"
-         "- É um **classificador em lote**, não um detector contínuo em tempo real.\n\n"
-         "Ser capaz de nomear essas limitações é parte do trabalho de quem entrega um modelo.", tipo="cuidado"),
+         "- **Vocabulário fechado:** só reconhece os comandos que viu. Um som novo será forçado a virar um deles.\n"
+         "- **Características feitas à mão** descartam detalhes do tempo. CNNs, RNNs e Transformers aprendem isso sozinhos.\n"
+         "- **Dados sintéticos** são mais simples que a fala real (sotaques, ruídos reais, eco).\n"
+         "- É um **classificador de clipes**, não um detector contínuo em tempo real.\n\n"
+         "Saber nomear essas limitações é parte do trabalho de quem entrega um modelo.", tipo="cuidado"),
 ]
 
 LABS = list(audio.COMANDOS)
@@ -114,7 +118,7 @@ def lab():
         st.caption("Os grupos já aparecem separados mesmo em 2 dimensões. À direita, uma feature **pensada para o problema**: positiva em ‘sobe’, negativa em ‘desce’, ~zero nos demais.")
     elif passo == "③ Treinar e comparar":
         a, b = st.columns(2)
-        n = a.slider("Clipes por comando (treino)", 10, 120, 60, 10, key="t216n"); aug = b.checkbox("Treinar com ruído (augmentation)", key="t216aug")
+        n = a.slider("Clipes por comando (treino)", 10, 120, 60, 10, key="t216n", help="Quantos clipes de cada comando entram no treino."); aug = b.checkbox("Treinar com ruído (augmentation)", key="t216aug", help="Treina também com cópias dos clipes com ruído em vários níveis.")
         X, y = _gerar(n, (0.03, 0.1, 0.2, 0.4) if aug else (0.03,), 0)
         cv = StratifiedKFold(5, shuffle=True, random_state=0); res = {}
         with warnings.catch_warnings():
@@ -133,7 +137,7 @@ def lab():
         ax1.plot(RUIDOS_TESTE, [curva_l[r] for r in RUIDOS_TESTE], marker="o", lw=2.6, color=ml.ROSA, label="treinado só com áudio limpo")
         if comp: ax1.plot(RUIDOS_TESTE, [curva_a[r] for r in RUIDOS_TESTE], marker="o", lw=2.6, color=ml.VERDE, label="treinado com ruído (augmentation)")
         ax1.axhline(1 / len(LABS), color=ml.CINZA, ls="--", label="acaso (1/6)"); ax1.set_xlabel("ruído no teste (desvio do ruído branco)"); ax1.set_ylabel("acurácia"); ax1.set_ylim(0, 1.03); ax1.legend(fontsize=8); ax1.set_title("Robustez ao ruído")
-        alvo = st.select_slider("Matriz de confusão para o ruído", RUIDOS_TESTE, value=0.2, key="t216ru")
+        alvo = st.select_slider("Matriz de confusão para o ruído", RUIDOS_TESTE, value=0.2, key="t216ru", help="Escolhe com qual nível de ruído detalhar os erros na matriz.")
         cm = (cms_a if comp else cms_l)[alvo]; ax2.imshow(cm, cmap="BuGn"); ax2.set_xticks(range(6)); ax2.set_yticks(range(6)); ax2.set_xticklabels(LABS, rotation=45, fontsize=8); ax2.set_yticklabels(LABS, fontsize=8)
         for (i, j), v in np.ndenumerate(cm): ax2.text(j, i, int(v), ha="center", va="center", fontsize=8, color="white" if v > cm.max() * .55 else "#1d2b2a")
         ax2.set_title(f"Confusão (ruído {alvo}) — {'com' if comp else 'sem'} augmentation"); ax2.grid(False); ax2.set_xlabel("previsto"); ax2.set_ylabel("real")
@@ -166,17 +170,20 @@ LESSON = Lesson(
     duracao="30 min", cards=CARDS, lab=lab, lab_titulo="Projeto guiado",
     estados_teste=[{"t216passo": p} for p in ["② Características", "③ Treinar e comparar", "④ Teste e robustez", "⑤ Teste você mesmo"]]
                   + [{"t216passo": "⑤ Teste você mesmo", "t216e": c, "t216nm2": "SVM"} for c in LABS[:2]],
+    lab_objetivo='O laboratório é um **projeto guiado em 5 passos**. Percorra na ordem pelos botões no alto: ① Os sons, ② Características, ③ Treinar e comparar, ④ Teste e robustez, ⑤ Teste você mesmo.\n\n- **①:** escolha um comando e ouça três variações dele.\n- **②:** veja o clipe virar um vetor de números (as características).\n- **③:** compare quatro modelos. *Clipes por comando* é o tamanho do treino. *Treinar com ruído* liga o data augmentation.\n- **④:** teste os modelos com ruído crescente. *Matriz de confusão para o ruído* escolhe o nível de ruído a detalhar.\n- **⑤:** monte um som (comando, voz, velocidade, ruído) e veja o que o modelo entende.',
+    lab_observe='- **②:** os grupos já aparecem separados mesmo em 2 dimensões. À direita, uma característica **pensada para o problema**: positiva em “sobe”, negativa em “desce”.\n- **③:** na validação cruzada com o mesmo tipo de áudio do treino, todos vão muito bem, porque o problema sintético é limpo. O teste que importa vem no passo ④.\n- **④:** o modelo treinado só com áudio limpo vai bem no limpo e **desaba** com ruído. Treinar com ruído restaura boa parte do desempenho, mas com ruído muito alto até o melhor erra bastante.\n- **⑤:** aumente o ruído e desligue o treino com ruído: o modelo passa a errar. Mude a voz e a velocidade para além da faixa de treino e veja a generalização falhar.',
     quiz=[
-        Q("Por que ‘inclinação do centroide espectral’ ajuda a separar ‘sobe’ de ‘desce’?", ["Mede o volume", "Mostra a direção de variação do tom ao longo do tempo", "Conta toques", "Remove ruído"], 1,
-          "Positiva se o tom sobe, negativa se desce."),
+        Q("Por que a “inclinação do centroide espectral” ajuda a separar “sobe” de “desce”?", ["Mede o volume", "Mostra a direção de variação do tom ao longo do tempo", "Conta toques", "Remove ruído"], 1,
+          "É positiva se o tom sobe e negativa se desce."),
         Q("Um modelo treinado só com áudio limpo, testado com muito ruído, tende a…", ["Melhorar", "Piorar muito", "Ficar igual", "Ignorar o ruído"], 1, "O que ele aprendeu a medir deixa de valer."),
-        Q("Qual a defesa mais simples contra essa fragilidade?", ["Reduzir o número de classes", "Data augmentation: treinar também com ruído em vários níveis", "Usar menos features", "Trocar a taxa de amostragem"], 1, "O modelo aprende a ignorar o ruído."),
-        Q("Qual é uma limitação do reconhecedor deste projeto?", ["Aceita frases ilimitadas", "Só reconhece os comandos do vocabulário de treino", "Funciona em tempo real em qualquer microfone", "Não usa características"], 1, "Vocabulário fechado."),
-        Q("Por que a validação cruzada sobre os mesmos dados limpos dá notas muito altas?", ["Porque o modelo é perfeito", "Porque treino e validação têm a mesma distribuição (limpa); o teste real é outro", "Porque usa mais dados", "Porque o ruído foi removido do mundo"], 1,
-          "Avalie sempre em condições parecidas com as de uso."),
+        Q("Qual a defesa mais simples contra essa fragilidade?", ["Reduzir o número de classes", "Data augmentation: treinar também com ruído em vários níveis", "Usar menos características", "Trocar a taxa de amostragem"], 1,
+          "O modelo aprende a ignorar o ruído."),
+        Q("Qual é uma limitação do reconhecedor deste projeto?", ["Aceita frases ilimitadas", "Só reconhece os comandos do vocabulário de treino", "Funciona em tempo real em qualquer microfone", "Não usa características"], 1, "O vocabulário é fechado."),
+        Q("Por que a validação cruzada sobre os mesmos dados limpos dá notas muito altas?", ["Porque o modelo é perfeito", "Porque treino e validação têm a mesma distribuição (limpa), e o teste real é outro", "Porque usa mais dados", "Porque o ruído foi removido do mundo"], 1,
+          "Avalie sempre em condições parecidas com as do uso real."),
     ],
     codigo='''
-import numpy as np, librosa
+import numpy as np, librosa                                   # instale com: pip install librosa
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix
@@ -186,16 +193,17 @@ COMANDOS = ["down", "go", "left", "no", "right", "stop", "up", "yes"]   # como n
 def features(caminho, sr=16000):
     y, _ = librosa.load(caminho, sr=sr)
     y = librosa.util.fix_length(y, size=sr)                              # 1 segundo
-    y = y / (np.abs(y).max() + 1e-9)
-    mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
-    cent = librosa.feature.spectral_centroid(y=y, sr=sr)[0]
-    return np.r_[mfcc.mean(1), mfcc.std(1), cent.mean(), cent.std()]
+    y = y / (np.abs(y).max() + 1e-9)                                     # normaliza o volume
+    mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)                   # formato do espectro
+    cent = librosa.feature.spectral_centroid(y=y, sr=sr)[0]              # "centro de massa" do espectro
+    return np.r_[mfcc.mean(1), mfcc.std(1), cent.mean(), cent.std()]     # vetor de números por clipe
 
+# Com os seus arquivos de áudio e rótulos (descomente e rode):
 # X = np.array([features(p) for p in caminhos]); y = np.array(rotulos)
 # X_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, test_size=0.2, random_state=0)
 # m = RandomForestClassifier(300, random_state=0).fit(X_tr, y_tr)
 # print(classification_report(y_te, m.predict(X_te)))
 # print(confusion_matrix(y_te, m.predict(X_te), labels=COMANDOS))       # análise de erros
-# Augmentation simples: some ruído gaussiano (vários níveis) aos clipes de treino antes de extrair as features.
+# Augmentation simples: some ruído gaussiano (em vários níveis) aos clipes de treino antes de extrair as características.
 ''',
 )

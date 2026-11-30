@@ -14,8 +14,8 @@ CARDS = [
          "Imagine duas colunas: **idade** (de 20 a 60) e **renda** (de 2.000 a 20.000). Os números da renda são centenas de vezes maiores só por causa da unidade. "
          "Muitos modelos acabam dando mais peso a ela sem motivo, e os coeficientes de um modelo linear só podem ser **comparados** se as colunas estiverem na mesma escala.\n\n"
          "A solução é **escalar** (ou padronizar) as colunas antes de treinar. Alguns algoritmos que veremos adiante (como o KNN e o SVM) sofrem muito sem isso. "
-         "Árvores de decisão não precisam.",
-         destaque="Escale antes de treinar. Só as árvores de decisão podem dispensar."),
+         "As árvores de decisão (e as florestas) não precisam.",
+         destaque="Escale antes de treinar. Árvores de decisão (e florestas) podem dispensar."),
     Card("Duas réguas comuns",
          "- **MinMaxScaler:** leva tudo para o intervalo de 0 a 1.\n\n"
          "$$x' = \\frac{x-\\min}{\\max-\\min}$$\n\n"

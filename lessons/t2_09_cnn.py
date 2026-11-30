@@ -8,32 +8,34 @@ from core.lesson import Card, Lesson, Q
 
 CARDS = [
     Card("Por que não um MLP para imagens?",
-         "Uma foto 224×224 colorida tem **150.528 valores**. Ligar cada um a 1.000 neurônios daria ~150 milhões de pesos só na primeira camada — e, pior, "
-         "o MLP **ignora a vizinhança**: embaralhar os pixels não muda nada para ele. Em imagens, quem está **perto** importa, e um padrão (um olho, uma borda) é o mesmo **onde quer que apareça**."),
+         "Uma foto colorida de 224×224 tem **150.528 números** (cada **pixel**, ou pontinho, tem 3 cores). Ligar cada um a 1.000 neurônios daria ~150 milhões de pesos só na primeira camada. "
+         "Pior: o MLP **ignora a vizinhança**, e embaralhar os pixels não mudaria nada para ele. Em imagens, quem está **perto** importa, e um padrão (um olho, uma borda) é o mesmo **onde quer que apareça**.",
+         destaque="Imagem pede um modelo que entenda vizinhança e posição."),
     Card("Filtros e convolução",
-         "Uma **convolução** desliza uma janelinha numérica — o **filtro (kernel)**, como 3×3 — pela imagem. Em cada posição, multiplica elemento a elemento e **soma**, "
-         "produzindo um número do **mapa de características (feature map)**.\n\n"
-         "Filtros diferentes detectam coisas diferentes: bordas verticais, horizontais, texturas. Numa CNN, **os valores dos filtros são aprendidos**, não escritos à mão.",
-         destaque="Os mesmos pesos varrem a imagem toda: poucos parâmetros e invariância a posição."),
-    Card("Stride, padding e tamanho de saída",
-         "- **Stride**: de quantos pixels o filtro pula a cada passo (stride 2 reduz pela metade).\n"
-         "- **Padding**: bordas de zeros ao redor, para não encolher a imagem (`same`) ou não (`valid`).\n\n"
+         "Uma **convolução** desliza uma janelinha numérica, o **filtro** (ou *kernel*, por exemplo 3×3), pela imagem. Em cada posição, multiplica número a número e **soma**, "
+         "produzindo um valor do **mapa de características** (*feature map*).\n\n"
+         "Filtros diferentes detectam coisas diferentes: bordas verticais, horizontais, texturas. Numa **CNN** (rede neural convolucional), **os valores dos filtros são aprendidos**, não escritos à mão.",
+         destaque="Os mesmos pesos varrem a imagem toda: poucos parâmetros e o mesmo padrão é achado em qualquer lugar."),
+    Card("Stride, padding e tamanho da saída",
+         "- **Stride:** de quantos pixels o filtro salta a cada passo (stride 2 reduz o mapa pela metade).\n"
+         "- **Padding:** uma borda de zeros em volta da imagem, para o mapa não encolher (`same`) ou deixar encolher (`valid`).\n\n"
          "Tamanho da saída em cada dimensão, com entrada $n$, filtro $f$, padding $p$ e stride $s$:\n\n"
-         "$$\\left\\lfloor\\frac{n-f+2p}{s}\\right\\rfloor+1$$", tipo="formula"),
+         "$$\\left\\lfloor\\frac{n-f+2p}{s}\\right\\rfloor+1$$\n\n"
+         "(Os colchetes ⌊ ⌋ significam arredondar para baixo.)", tipo="formula"),
     Card("Muitos filtros e imagens coloridas",
-         "Uma imagem colorida tem 3 **canais** (R, G, B). O filtro passa a ser um **cubo** 3×3×3 que cobre os três canais ao mesmo tempo e gera **um** mapa. "
-         "Uma camada convolucional usa **dezenas de filtros** e produz uma pilha de mapas: a saída tem profundidade = nº de filtros. "
-         "Parâmetros da camada: $(f\\cdot f\\cdot C_{in}+1)\\cdot N_{filtros}$ (o +1 é o viés).", tipo="formula"),
+         "Uma imagem colorida tem 3 **canais** (vermelho, verde e azul). O filtro passa a ser um **cubo** 3×3×3 que cobre os três canais ao mesmo tempo e gera **um** mapa. "
+         "Uma camada convolucional usa **dezenas de filtros** e produz uma pilha de mapas: a profundidade da saída é o número de filtros.\n\n"
+         "Parâmetros da camada: $(f\\cdot f\\cdot C_{in}+1)\\cdot N_{filtros}$, em que o +1 é o viés.", tipo="formula"),
     Card("Pooling: resumir e ganhar tolerância",
-         "O **max pooling** (por exemplo 2×2) pega o **maior valor** de cada janela e reduz o mapa pela metade. Diminui o custo, e dá **tolerância a pequenos deslocamentos**: "
-         "se a borda se mexeu um pixel, o máximo da janela continua o mesmo. Não tem parâmetros para aprender.", tipo="ideia"),
+         "O **max pooling** (por exemplo, 2×2) pega o **maior valor** de cada janela e reduz o mapa pela metade. Isso diminui o custo e dá **tolerância a pequenos deslocamentos**: "
+         "se a borda se mexeu um pixel, o máximo da janela continua o mesmo. Ele não tem parâmetros para aprender.", tipo="ideia"),
     Card("A arquitetura típica",
-         "`[Conv → ReLU → Pool]` repetido algumas vezes, depois `Flatten → Dense → Softmax`.\n\n"
-         "As primeiras camadas aprendem **bordas e cores**; as do meio, **texturas e partes**; as finais, **objetos**. "
-         "É uma hierarquia de características aprendida de ponta a ponta — o que antes era trabalho manual de engenharia de features.", tipo="ideia"),
+         "`[Conv → ReLU → Pool]` repetido algumas vezes, depois `Flatten → Dense → Softmax` (o *Flatten* estica o mapa em uma linha de números).\n\n"
+         "As primeiras camadas aprendem **bordas e cores**. As do meio, **texturas e partes**. As finais, **objetos**. "
+         "É uma hierarquia de características aprendida de ponta a ponta, o que antes era trabalho manual.", tipo="ideia"),
     Card("Na prática",
-         "Entradas costumam ser **normalizadas** (pixels / 255). Use **data augmentation**, **dropout** e **BatchNorm**, e considere **transfer learning** (próxima parada) quando houver poucos dados. "
-         "MNIST (dígitos) e Fashion-MNIST são os “Olá, mundo” das CNNs.", tipo="dica"),
+         "As entradas costumam ser **normalizadas** (pixels divididos por 255, para ficar entre 0 e 1). Use **data augmentation**, **dropout** e **BatchNorm** (parada anterior), "
+         "e considere **transfer learning** (próxima parada) quando houver poucos dados. MNIST (dígitos escritos à mão) e Fashion-MNIST são os “Olá, mundo” das CNNs.", tipo="dica"),
 ]
 
 FILTROS = {
@@ -62,7 +64,7 @@ def lab():
         im = np.array([[0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1]], float)
         k = FILTROS["Borda vertical (Sobel x)"]
         out = correlate2d(im, k, mode="valid")
-        pos = st.slider("Posição do filtro (0 a 15)", 0, 15, 2, key="t209pos")
+        pos = st.slider("Posição do filtro (0 a 15)", 0, 15, 2, key="t209pos", help="Move a janela do filtro pela imagem, uma posição por vez.")
         i, j = divmod(pos, 4)
         janela = im[i:i + 3, j:j + 3]; prod = janela * k
         fig, (a1, a2, a3) = ml.plt.subplots(1, 3, figsize=(10.5, 3.5))
@@ -79,7 +81,7 @@ def lab():
         st.caption("Onde a imagem muda de claro para escuro, o filtro dá valor **alto** (módulo grande); em regiões uniformes dá **zero**. É assim que se detecta uma borda.")
     with t2:
         a, b = st.columns(2)
-        nome = a.selectbox("Filtro", list(FILTROS), key="t209f"); pool = b.checkbox("Aplicar ReLU + max pooling 2×2", key="t209p")
+        nome = a.selectbox("Filtro", list(FILTROS), key="t209f"); pool = b.checkbox("Aplicar ReLU + max pooling 2×2", key="t209p", help="Zera os valores negativos (ReLU) e reduz o mapa pela metade (max pooling).")
         im = _imagem(); fm = correlate2d(im, FILTROS[nome], mode="same", boundary="symm")
         if pool: fm = maxpool(np.maximum(0, fm))
         fig, (ax1, ax2) = ml.plt.subplots(1, 2, figsize=(10.5, 3.8))
@@ -109,29 +111,36 @@ LESSON = Lesson(
     titulo="Redes neurais convolucionais (CNNs)",
     ideia="Filtros que deslizam pela imagem e aprendem sozinhos o que procurar: bordas, texturas, objetos.",
     duracao="22 min", cards=CARDS, lab=lab, lab_titulo="Laboratório",
+    lab_objetivo='Três abas.\n\n- **Aba 1:** uma convolução em câmera lenta numa imagem 6×6 com uma borda vertical. O controle *Posição do filtro* move a janela laranja e mostra a conta feita.\n- **Aba 2:** filtros numa imagem real. Escolha o *Filtro* e, se quiser, aplique ReLU e max pooling.\n- **Aba 3:** calculadora de formas. Mude a entrada, o filtro, o padding, o stride, os canais e o número de filtros.',
+    lab_observe='- **Aba 1:** onde a imagem passa de claro para escuro, o filtro dá um valor **grande** (em módulo). Em regiões uniformes, dá **zero**. É assim que uma borda é detectada.\n- **Aba 2:** o Sobel realça bordas em uma direção, o desfoque suaviza e o sharpen reforça detalhes. O pooling reduz o tamanho e preserva as respostas fortes.\n- **Aba 3:** compare os parâmetros da convolução com os da camada densa equivalente: o compartilhamento de pesos economiza ordens de grandeza.',
     quiz=[
         Q("Qual a vantagem do compartilhamento de pesos em uma convolução?", ["Mais parâmetros", "Poucos parâmetros e detecção do mesmo padrão em qualquer posição", "Menos camadas", "Não precisa de dados"], 1,
           "O mesmo filtro varre a imagem toda."),
         Q("Entrada 28×28, filtro 3×3, padding 0, stride 1. Qual o tamanho da saída?", ["28×28", "26×26", "25×25", "14×14"], 1, "(28 − 3 + 0)/1 + 1 = 26."),
-        Q("O max pooling 2×2…", ["Tem pesos aprendidos", "Reduz o mapa pela metade ficando com o maior valor de cada janela", "Aumenta a imagem", "Remove canais"], 1, "Reduz custo e dá tolerância a pequenos deslocamentos."),
-        Q("Quantos parâmetros tem uma camada Conv com 16 filtros 3×3 sobre entrada de 1 canal (com viés)?", ["144", "160", "9", "16"], 1, "(3·3·1 + 1) · 16 = 160."),
+        Q("O max pooling 2×2…", ["Tem pesos aprendidos", "Reduz o mapa pela metade, ficando com o maior valor de cada janela", "Aumenta a imagem", "Remove canais"], 1, "Reduz o custo e dá tolerância a pequenos deslocamentos."),
+        Q("Quantos parâmetros tem uma camada convolucional com 16 filtros 3×3 sobre uma entrada de 1 canal (com viés)?", ["144", "160", "9", "16"], 1, "(3·3·1 + 1) · 16 = 160."),
+        Q("O que significa o filtro aprender em uma CNN?",
+          ["Os números do filtro são ajustados no treino", "Alguém desenha o filtro à mão", "O filtro some no fim do treino", "O filtro vira o rótulo"], 0,
+          "Os valores do filtro são parâmetros, ajustados pelo mesmo treino de qualquer rede."),
     ],
     codigo='''
+# Instale com: pip install tensorflow
 import tensorflow as tf
 from tensorflow.keras import layers
 
+# MNIST: imagens 28x28 de dígitos escritos à mão. Dividimos por 255 para os pixels ficarem entre 0 e 1
 (X_tr, y_tr), (X_te, y_te) = tf.keras.datasets.mnist.load_data()
 X_tr, X_te = X_tr[..., None] / 255.0, X_te[..., None] / 255.0
 
 cnn = tf.keras.Sequential([
     layers.Input((28, 28, 1)),
-    layers.Conv2D(16, 3, activation="relu"),     # 26×26×16  → 160 parâmetros
-    layers.MaxPooling2D(2),                      # 13×13×16
-    layers.Conv2D(32, 3, activation="relu"),     # 11×11×32
-    layers.MaxPooling2D(2),                      # 5×5×32
-    layers.Flatten(),
+    layers.Conv2D(16, 3, activation="relu"),     # 16 filtros 3x3 → saída 26x26x16 (160 parâmetros)
+    layers.MaxPooling2D(2),                      # reduz pela metade → 13x13x16
+    layers.Conv2D(32, 3, activation="relu"),     # 32 filtros → 11x11x32
+    layers.MaxPooling2D(2),                      # → 5x5x32
+    layers.Flatten(),                            # estica o mapa em uma linha de números
     layers.Dropout(0.3),
-    layers.Dense(10, activation="softmax"),
+    layers.Dense(10, activation="softmax"),      # 10 classes (os dígitos 0 a 9)
 ])
 cnn.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
 cnn.summary()
