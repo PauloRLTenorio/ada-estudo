@@ -114,4 +114,4 @@ O código do laboratório da parada 1 fica em `lessons/_t1_01_laboratorio.py` (o
 - A branch `desenvolvimento` guarda mudanças ainda não aprovadas. Ela tem um app próprio no Streamlit Cloud (endereço com
   "desenvolvimento"), que mostra o aviso "Versão de desenvolvimento" (detectado pelo endereço, sem segredos).
 - A branch `main` é a produção (o app em que a pessoa estuda). Só entra em `main` o que foi aprovado.
-- Localmente: `git worktree add ../ada-estudo-dev desenvolvimento` cria uma pasta separada para a branch, sem mexer na `main`.
+- Localmente: `git worktree add ../estudo-dev desenvolvimento` cria uma pasta separada para a branch, sem mexer na `main`.
