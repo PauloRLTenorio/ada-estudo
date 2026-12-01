@@ -68,6 +68,46 @@ h1{font-weight:700;}
 .fonte{font-size:.94rem; color:#4b5754;}
 .fonte code{background:#efe8d6; border-radius:6px; padding:.05rem .35rem;}
 div[data-testid="stMetric"]{background:#fffdf8; border:1px solid var(--linha); border-radius:14px; padding:.55rem .8rem;}
+.chip.azul{background:#e3ebfb; color:#1d4ed8; border-color:#bccdf5;}
+
+/* ---- laboratório da parada 1 (mapa dos tipos, tabela de papéis, resultado) ---- */
+.grupo-tipo{font-size:.76rem; letter-spacing:.07em; text-transform:uppercase; color:#6b7570; margin:.05rem 0 .4rem; font-weight:700;}
+.grupo-tipo span{text-transform:none; letter-spacing:0; font-weight:500;}
+.passo-mapa{font-size:.9rem; color:#4b5754; margin:.5rem 0 .25rem;}
+.voce-esta{font-size:.93rem; color:#4b5754; margin:.5rem 0 .8rem;}
+.pergunta{background:#fff8e6; border:1px solid #f3d9a8; border-left:6px solid var(--ambar2); border-radius:12px;
+          padding:.7rem 1rem; margin:.2rem 0 .8rem; font-size:1.1rem; line-height:1.45; color:#3b2f0f;}
+.pergunta small{display:block; color:#7a6a3a; margin-top:.2rem; font-size:.87rem;}
+.tab-ml{width:100%; border-collapse:separate; border-spacing:0; font-size:.88rem; background:#fffdf8;
+        border:1px solid var(--linha); border-radius:12px; overflow:hidden; margin:.2rem 0 .3rem;}
+.tab-ml th,.tab-ml td{padding:.24rem .4rem; text-align:center; border-bottom:1px solid var(--linha); vertical-align:middle;}
+.tab-ml tr:last-child td{border-bottom:none;}
+.tab-ml th{font-weight:700; line-height:1.2; padding-top:.45rem; padding-bottom:.4rem;}
+.tab-ml th small{display:block; font-weight:500; color:#6b7570; font-size:.76rem;}
+.tab-ml th .chip{display:inline-block; margin-top:.25rem; font-size:.66rem; padding:.03rem .45rem;}
+.tab-ml .c-alvo{background:#e2f3f0; color:#0b5a53; font-weight:700;}
+.tab-ml .c-off,.tab-ml .c-nao{background:#f4efe2; color:#9aa39e;}
+.tab-ml .c-nao{font-style:italic;}
+.tab-ml .c-rec{background:#fdf0d9; color:#8a4a07; font-weight:700;}
+.tab-ml .ok{color:#0f766e; font-weight:700;} .tab-ml .nao-ok{color:#b45309; font-weight:700;}
+.dot{display:inline-block; min-width:1.5rem; height:1.5rem; line-height:1.5rem; border-radius:50%; color:#fff; font-weight:700; font-size:.82rem;}
+.legenda-tab{font-size:.84rem; color:#6b7570; margin:.1rem 0 .9rem;}
+.res{background:#fffdf8; border:1px solid var(--linha); border-left:6px solid var(--verde2); border-radius:14px;
+     padding:.7rem 1rem .75rem; margin:.5rem 0 .6rem;}
+.res.alerta{border-left-color:var(--ambar2);}
+.res-t{font-size:.74rem; text-transform:uppercase; letter-spacing:.1em; color:#7a857f; font-weight:700;}
+.res-v{font-family:Georgia,'Times New Roman',serif; font-size:2.05rem; font-weight:700; color:var(--tinta); line-height:1.15;}
+.res-s{font-size:.95rem; color:#4b5754; margin-top:.1rem;}
+.barra-prob{display:flex; height:11px; border-radius:8px; overflow:hidden; margin-top:.55rem; background:#eee9dc;}
+.barra-prob i{display:block; height:100%;}
+.passos{margin:.2rem 0 .8rem; padding-left:1.2rem; font-size:.97rem; line-height:1.55;}
+.passos li{margin-bottom:.2rem;}
+.nota-grupo{font-size:.86rem; color:#6b7570;}
+@media (max-width: 640px){.res-v{font-size:1.6rem;} .pergunta{font-size:1.02rem;}}
+.st-key-t101_graf img{max-width:700px; display:block; margin:0 auto;}
+.banner-dev{position:fixed; top:.5rem; left:50%; transform:translateX(-50%); z-index:999991; background:#fde68a; color:#78350f;
+            border:1px solid #f59e0b; border-radius:999px; padding:.12rem .85rem; font-size:.78rem; font-weight:700;
+            box-shadow:0 2px 8px rgba(0,0,0,.12); pointer-events:none;}
 </style>
 """
 

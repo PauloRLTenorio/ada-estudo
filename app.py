@@ -7,6 +7,20 @@ from core import home, lesson as L, privacidade, progresso, theme  # noqa: E402
 from core.registry import TRILHAS, carregar  # noqa: E402
 
 theme.aplicar()
+
+
+def _ambiente_de_desenvolvimento() -> bool:
+    """True só no app de desenvolvimento (endereço com 'desenvolvimento' ou porta local 8602). Não depende de segredos."""
+    try:
+        host = str(st.context.headers.get("host") or "").lower()
+    except Exception:  # sem contexto (testes)
+        return False
+    return "desenvolvimento" in host or host.endswith(":8602")
+
+
+if _ambiente_de_desenvolvimento():
+    st.markdown('<div class="banner-dev">🧪 Versão de desenvolvimento</div>', unsafe_allow_html=True)
+
 por_trilha = carregar()
 
 paginas: dict[str, st.Page] = {}

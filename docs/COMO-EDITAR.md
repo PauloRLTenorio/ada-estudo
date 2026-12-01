@@ -98,3 +98,20 @@ Depois rode `python tests/test_paginas.py t1-16` e `python scripts/validar.py`.
 - O laboratório e o quiz só usam o que os cartões já ensinaram (ou paradas anteriores).
 - Todo laboratório tem `lab_objetivo` (o que vai descobrir e o que cada controle faz) e `lab_observe` (o que olhar e concluir). O validador exige os dois.
 - Frases curtas; um cartão, uma ideia; o destaque ("Para levar") resume em uma linha.
+
+## Laboratório guiado (parada 1)
+
+Um laboratório pode dispensar as caixas "o que você vai descobrir" e "o que observar" quando ele mesmo explica o que fazer
+(pergunta, tabela, passos "recebe / aprende / devolve" e "experimente"). Para isso, use `lab_guiado=True` em `Lesson(...)`.
+O código do laboratório da parada 1 fica em `lessons/_t1_01_laboratorio.py` (o `_` no começo faz o registro ignorar o arquivo como parada).
+
+- Os mesmos 150 alunos (inventados) servem para regressão, classificação e agrupamento; o robô e o tesouro ilustram o reforço.
+- As figuras usam `matplotlib.figure.Figure` (sem o estado global do `pyplot`), o que é mais seguro com várias pessoas usando o app juntas.
+- Textos que citam números (ex.: "40 tentativas") devem ser calculados ou evitados: o resultado pode variar entre versões do NumPy.
+
+## Fluxo de desenvolvimento
+
+- A branch `desenvolvimento` guarda mudanças ainda não aprovadas. Ela tem um app próprio no Streamlit Cloud (endereço com
+  "desenvolvimento"), que mostra o aviso "Versão de desenvolvimento" (detectado pelo endereço, sem segredos).
+- A branch `main` é a produção (o app em que a pessoa estuda). Só entra em `main` o que foi aprovado.
+- Localmente: `git worktree add ../ada-estudo-dev desenvolvimento` cria uma pasta separada para a branch, sem mexer na `main`.

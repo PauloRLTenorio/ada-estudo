@@ -1,10 +1,5 @@
-import numpy as np
-import streamlit as st
-from sklearn.cluster import KMeans
-from sklearn.linear_model import LogisticRegression
-
-from core import ml
 from core.lesson import Card, Lesson, Q
+from lessons._t1_01_laboratorio import lab
 
 CARDS = [
     Card("A receita ao contrário",
@@ -83,83 +78,16 @@ CARDS = [
          destaque="ML não é sempre a resposta. Os dados decidem se ele é possível."),
 ]
 
-CENARIOS = {
-    "Prever o valor de venda de um imóvel": (
-        "Supervisionado · regressão",
-        "Há exemplos com resposta (imóveis com preço conhecido) e a resposta é um **número**."),
-    "Decidir se uma transação é fraude ou não": (
-        "Supervisionado · classificação",
-        "Há exemplos já marcados (fraude / não fraude) e a resposta é uma **categoria**."),
-    "Separar clientes em grupos de comportamento parecido, sem ninguém ter dito os grupos antes": (
-        "Não supervisionado · clusterização",
-        "Não existe resposta pronta; o computador só procura **grupos parecidos**."),
-    "Um robô aprendendo a andar ganhando pontos quando não cai": (
-        "Por reforço",
-        "Ele aprende por **tentativa e erro**, guiado por recompensa."),
-    "Estimar a temperatura de amanhã a partir do histórico": (
-        "Supervisionado · regressão",
-        "Há histórico com resposta conhecida e o que se quer prever é um **número**."),
-}
-TIPOS = ["Supervisionado · regressão", "Supervisionado · classificação", "Não supervisionado · clusterização", "Por reforço"]
-
-
-def lab():
-    st.markdown("### Parte 1 · Os mesmos pontos, dois jeitos de aprender")
-    sep = st.slider(
-        "Distância entre os dois grupos de pontos", 0.5, 4.0, 2.4, 0.1, key="t101s",
-        help="Valor pequeno: os dois grupos se misturam. Valor grande: ficam bem afastados e fáceis de separar.")
-    n = 240
-    rng = np.random.default_rng(3)
-    X = np.vstack([rng.normal([-sep / 2, 0], 1, (n // 2, 2)), rng.normal([sep / 2, 0.4], 1, (n - n // 2, 2))])
-    y = np.r_[np.zeros(n // 2), np.ones(n - n // 2)].astype(int)
-
-    sup = LogisticRegression().fit(X, y)
-    acc = float((sup.predict(X) == y).mean())
-    km = KMeans(2, n_init=10, random_state=0).fit(X)
-    conc = float((km.labels_ == y).mean())
-    conc = max(conc, 1 - conc)  # o K-means numera os grupos como quiser: 0 e 1 podem vir trocados
-
-    col_a, col_b = st.columns(2)
-    with col_a:
-        f, ax = ml.fig(5.2, 4)
-        ml.fronteira(ax, sup, X, y, titulo=f"Com a resposta (cores) — acerta {acc:.0%}")
-        ml.mostrar(f)
-        st.caption("O modelo **vê as cores** (a resposta) e aprende onde passa a linha que separa as duas.")
-    with col_b:
-        f, ax = ml.fig(5.2, 4)
-        for c in range(2):
-            m = km.labels_ == c
-            ax.scatter(X[m, 0], X[m, 1], s=22, color=ml.CLASSES[c], edgecolor="white", linewidth=.6)
-        ax.scatter(*km.cluster_centers_.T, marker="X", s=160, color="#1d2b2a", edgecolor="white")
-        ax.set_title("Sem a resposta — K-means com k = 2"); ax.grid(False)
-        ml.mostrar(f)
-        st.caption("O modelo **não vê cor nenhuma**; agrupa só pela proximidade. Os **X** pretos são os centros dos grupos.")
-    st.info(f"Os grupos que o K-means achou, sem ver as respostas, coincidem com os grupos reais em **{conc:.0%}** dos pontos.")
-
-    st.markdown("### Parte 2 · Que tipo de aprendizado é este problema?")
-    cen = st.selectbox("Escolha uma situação", list(CENARIOS), key="t101c")
-    palpite = st.radio("Seu palpite", TIPOS, index=None, key="t101p")
-    if palpite:
-        certo, motivo = CENARIOS[cen]
-        if palpite == certo:
-            st.success(f"Isso mesmo. {motivo}")
-        else:
-            st.warning(f"Quase. O esperado era **{certo}**. {motivo}")
-
-
 LESSON = Lesson(
     id="o-que-e-ml", trilha="t1", num=1, parte="Parte 1 · Primeiros passos",
     titulo="O que é Machine Learning",
     ideia="Em vez de escrever as regras, você mostra exemplos e deixa o computador descobri-las.",
     duracao="10 min",
     cards=CARDS, lab=lab, lab_titulo="Laboratório",
-    lab_objetivo="Você vai ver, lado a lado, a **mesma nuvem de pontos** analisada de dois jeitos: com a resposta (supervisionado) e sem ela (não supervisionado). "
-                 "Depois vai treinar o olho para reconhecer o tipo de aprendizado de cada problema.\n\n"
-                 "- **Parte 1:** só há um controle. Ele afasta ou aproxima os dois grupos de pontos.\n"
-                 "- **Parte 2:** escolha uma situação e marque o tipo de aprendizado. Você recebe a explicação na hora.",
-    lab_observe="- À esquerda, o modelo sabe as cores e aprende a **linha** que separa os grupos. À direita, ele não sabe cor nenhuma e acha os grupos pela **proximidade**.\n"
-                "- Com os grupos bem afastados, os dois jeitos chegam ao mesmo resultado. Aproxime os grupos e veja os dois errarem mais: quando os dados se misturam, nenhum modelo faz milagre.\n"
-                "- O sem-resposta ainda funciona, mas só **sugere grupos**. Quem dá nome a eles (“clientes econômicos”) é você.",
+    estados_teste=[{"t101_fam": "nao"}, {"t101_fam": "rec"}, {"t101_fam": "sim", "t101_sub": "cat"},
+                   {"t101_fam": "nao", "t101_k": 2, "t101_rev": True},
+                   {"t101_fam": "sim", "t101_sub": "cat", "t101_ch": 9, "t101_cs": 6.5, "t101_n": 5}],
+    lab_guiado=True,  # o laboratório explica a si mesmo: pergunta, tabela, passos e "experimente"
     quiz=[
         Q("O que diferencia aprendizado de máquina da programação tradicional?",
           ["As regras são escritas por uma pessoa e o computador só executa",
@@ -183,20 +111,28 @@ LESSON = Lesson(
     ],
     codigo='''
 import numpy as np
+import pandas as pd
 from sklearn.cluster import KMeans
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 
-# Criamos 200 pontos em 2D, em dois grupos: o 0 (à esquerda) e o 1 (à direita)
-rng = np.random.default_rng(3)
-X = np.vstack([rng.normal([-1, 0], 1, (100, 2)), rng.normal([1, 0.4], 1, (100, 2))])   # as features
-y = np.r_[np.zeros(100), np.ones(100)]                                                  # o target (a resposta)
+# Uma tabela de alunos: o que sabemos ANTES da prova (estudo, sono) e o que só sabemos DEPOIS (nota, passou)
+rng = np.random.default_rng(1)
+estudo = rng.uniform(0, 20, 150)                                   # horas de estudo por semana (feature)
+sono = rng.uniform(4, 9, 150)                                      # horas de sono por noite (feature)
+nota = np.clip(2.4 + 0.30 * estudo + 0.45 * (sono - 6) + rng.normal(0, 0.5, 150), 0, 10)   # resposta 1: um número
+passou = nota >= 6                                                 # resposta 2: uma categoria (passou ou não)
+X = np.c_[estudo, sono]
 
-# SUPERVISIONADO: o modelo aprende olhando X e a resposta y
-clf = LogisticRegression().fit(X, y)
-print("acertos do supervisionado:", clf.score(X, y))
+# 1) REGRESSÃO: a resposta é um NÚMERO (a nota). Aqui usamos só as horas de estudo
+reta = LinearRegression().fit(estudo[:, None], nota)
+print("nota prevista para 12 h de estudo:", reta.predict([[12]])[0].round(1))
 
-# NÃO SUPERVISIONADO: o modelo recebe só X e agrupa por proximidade
-km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
-print("quantos pontos em cada grupo:", np.bincount(km.labels_))
+# 2) CLASSIFICAÇÃO: a resposta é uma CATEGORIA (passou ou reprovou)
+divisa = LogisticRegression().fit(X, passou)
+print("chance de passar com 12 h de estudo e 7 h de sono:", divisa.predict_proba([[12, 7]])[0, 1].round(2))
+
+# 3) AGRUPAMENTO: NÃO há resposta. O computador só recebe X e procura grupos parecidos (k = 4 grupos)
+grupos = KMeans(n_clusters=4, n_init=10, random_state=0).fit(X)
+print("quantos alunos em cada grupo:", np.bincount(grupos.labels_))
 ''',
 )

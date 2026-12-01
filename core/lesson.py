@@ -44,6 +44,7 @@ class Lesson:
     lab_titulo: str = "Laboratório"
     lab_objetivo: str = ""  # Markdown: o que a pessoa vai descobrir + o que cada controle faz (aparece ANTES do laboratório)
     lab_observe: str = ""   # Markdown: o que olhar no resultado e o que concluir (aparece DEPOIS do laboratório)
+    lab_guiado: bool = False  # True: o laboratório se explica sozinho (pergunta, passos, "experimente") e dispensa as duas caixas acima
     parte: str = ""  # agrupamento progressivo no mapa (ex.: "Parte 1 · Primeiros passos")
     estados_teste: list = field(default_factory=list)  # variações de session_state a exercitar nos testes (passos do laboratório)
 
@@ -141,10 +142,10 @@ def render(lesson: Lesson, total_na_trilha: int, nome_trilha: str):
     if escolha == "Cartões":
         _cartoes(lesson)
     elif escolha == lesson.lab_titulo:
-        if lesson.lab_objetivo:
+        if lesson.lab_objetivo and not lesson.lab_guiado:
             st.info("🎯 **O que você vai descobrir e como usar**\n\n" + lesson.lab_objetivo)
         lesson.lab()
-        if lesson.lab_observe:
+        if lesson.lab_observe and not lesson.lab_guiado:
             with st.container(border=True):
                 st.markdown("👀 **O que observar**\n\n" + lesson.lab_observe)
     elif escolha == "Quiz":
